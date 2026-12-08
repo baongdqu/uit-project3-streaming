@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>📱 Mở trên điện thoại — Streaming UIT</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#0b1020" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+  .qr-wrap { max-width: 720px; margin: 0 auto; padding: 22px 18px 60px; }
+  .qr-card {
+    background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; text-align: center;
+  }
+  .qr-box {
+    display: inline-block; background: #fff; padding: 14px;
+    border-radius: 12px; margin: 10px 0 16px; min-width: 220px; min-height: 220px;
+  }
+  .qr-box canvas, .qr-box img { display: block; }
+  .url {
+    font-family: ui-monospace, Consolas, monospace; font-size: 15px;
+    word-break: break-all; background: #0e1428; border: 1px solid var(--line);
+    border-radius: 9px; padding: 11px 13px; margin: 10px 0;
+  }
+  .steps { text-align: left; max-width: 520px; margin: 18px auto 0; }
+  .steps li { margin: 8px 0; line-height: 1.6; }
+  .alt { margin-top: 18px; }
+  .alt .row { justify-content: center; }
+  .warn {
+    background: #2a1a04; border: 1px solid #78350f; color: #fde68a;
+    border-radius: 9px; padding: 10px 13px; font-size: 12.5px; margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">📱</span>
+    <div>
+      <h1>Mở trên điện thoại</h1>
+      <p>Quét QR để vào hệ thống Streaming</p>
+    </div>
+  </div>
+  <div class="status-pills">
+    <a class="btn ghost" href="/">← Trang chính</a>
+  </div>
+</header>
+
+<div class="qr-wrap">
+  <div class="qr-card">
+    <h2 style="margin-top:0">📷 Quét mã để mở</h2>
+    <div class="qr-box" id="qrbox">
+      <div style="color:#111;font-size:12px;padding:40px 10px">Đang tạo mã…</div>
+    </div>
+
+    <div class="url" id="url">—</div>
+
+    <div class="row wrap" style="justify-content:center">
+      <button class="btn primary" id="btn-copy">📋 Copy link</button>
+      <button class="btn" id="btn-open">🌐 Mở tại đây</button>
+      <button class="btn ghost" id="btn-lan" title="Đổi sang địa chỉ LAN">🏠 Dùng IP LAN</button>
+    </div>
+
+    <ol class="steps">
+      <li>Điện thoại <b>cùng Wi-Fi</b> với máy chủ (nếu dùng IP LAN).</li>
+      <li>Mở <b>Camera</b> hoặc <b>Google Lens</b> → quét mã trên.</li>
+      <li>Bấm thông báo vừa hiện để mở trình duyệt.</li>
+      <li>Trong Chrome: menu <b>⋮</b> → <b>Cài đặt ứng dụng / Install app</b> để có icon ngoài màn hình.</li>
+    </ol>
+
+    <div class="warn" id="note">
+      💡 Đang dùng địa chỉ công khai (ngrok). Ai có link đều xem được — đừng chia sẻ rộng rãi.
+    </div>
+
+    <div class="alt">
+      <p class="muted">
+        Link công khai chỉ sống trong phiên hiện tại. Muốn tạo lại:
+        <code>py -3 scripts/manage.py public</code>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="/vendor/qrcode.min.js" onerror="window.__noQR=1"></script>
+<script>
+(function () {
+  var urlEl = document.getElementById('url');
+  var box = document.getElementById('qrbox');
+  var cur = location.origin + '/';
+
+  function render(u) {
+    cur = u;
+    urlEl.textContent = u;
+    box.innerHTML = '';
+
+    if (window.QRCode) {
+      try {
+        new window.QRCode(box, {
+          text: u, width: 220, height: 220,
+          colorDark: '#0b1020', colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+        return;
+      } catch (e) { /* rơi xuống fallback */ }
+    }
+
+    // Không có thư viện QR → hiện link lớn để gõ tay
+    box.innerHTML =
+      '<div style="color:#111;max-width:200px;font-size:12px;' +
+      'font-family:monospace;word-break:break-all;padding:8px">' + u + '</div>';
+  }
+
+  render(cur);
+
+  document.getElementById('btn-copy').onclick = function () {
+    navigator.clipboard.writeText(cur).then(function () {
+      this.textContent = '✅ Đã copy';
+    }.bind(this)).catch(function () { alert(cur); });
+  };
+  document.getElementById('btn-open').onclick = function () { location.href = '/'; };
+
+  // đổi sang IP LAN nếu người dùng muốn (nhập tay IP máy chủ)
+  document.getElementById('btn-lan').onclick = function () {
+    var ip = prompt('Nhập IP máy chủ trong LAN (ví dụ 192.168.1.10):',
+                    localStorage.getItem('lanIp') || '');
+    if (!ip) return;
+    ip = ip.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    localStorage.setItem('lanIp', ip);
+    render('http://' + ip + '/');
+    document.getElementById('note').textContent =
+      '🏠 Đang dùng IP LAN — chỉ máy trong cùng mạng truy cập được.';
+  };
+
+  // nếu URL hiện tại là localhost thì gợi ý dùng LAN
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    document.getElementById('note').textContent =
+      '💡 Bạn đang mở bằng localhost — điện thoại KHÔNG vào được địa chỉ này. ' +
+      'Bấm "🏠 Dùng IP LAN" và nhập IP máy chủ (ví dụ 192.168.1.10), ' +
+      'hoặc dùng link công khai do lệnh public tạo ra.';
+  }
+})();
+</script>
+</body>
+</html>

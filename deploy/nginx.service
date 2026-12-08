@@ -1,0 +1,28 @@
+# =====================================================================
+#  nginx.service — đúng như tài liệu Project 3 (mục B.3 Bước 3)
+#  Cài đặt:  sudo cp deploy/nginx.service /lib/systemd/system/
+#            sudo systemctl daemon-reload
+#            sudo systemctl enable --now nginx
+#
+#  Lưu ý: file này dùng cho cài đặt TRỰC TIẾP trên Linux (không Docker).
+#  Với bản Docker của project, service được quản lý bởi docker compose.
+# =====================================================================
+[Unit]
+Description=nginx - high performance web server
+Documentation=http://nginx.org/en/docs/
+After=network-online.target remote-fs.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+PIDFile=/run/nginx.pid
+ExecStartPre=/usr/local/nginx/sbin/nginx -t -c /usr/local/nginx/conf/nginx.conf
+ExecStart=/usr/local/nginx/sbin/nginx -c /usr/local/nginx/conf/nginx.conf
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s QUIT $MAINPID
+PrivateTmp=true
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

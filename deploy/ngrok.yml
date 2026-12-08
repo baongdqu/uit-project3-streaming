@@ -1,0 +1,19 @@
+# =====================================================================
+#  ngrok.yml — mở hệ thống streaming ra internet
+#  Chạy:  ngrok start --all --config deploy/ngrok.yml
+#
+#  web  : HTTPS công khai → http://localhost:80  (xem trên điện thoại/4G)
+#  rtmp : TCP công khai    → localhost:1935     (OBS/Larix phát từ xa)
+# =====================================================================
+version: "2"
+
+tunnels:
+  web:
+    proto: http
+    addr: 80
+    schemes:
+      - https
+
+  rtmp:
+    proto: tcp
+    addr: 1935

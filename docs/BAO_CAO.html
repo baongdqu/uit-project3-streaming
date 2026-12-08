@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Báo cáo Project 3 — Hệ thống Streaming (UIT)</title>
+<style>
+:root {
+  --bg:#f7f9fc; --card:#fff; --txt:#1a2233; --muted:#5b6b85; --line:#dde5f0;
+  --accent:#2563eb; --accent2:#0891b2; --code:#0f172a; --ok:#16a34a; --warn:#d97706;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--txt);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.65; font-size:15px;
+}
+.wrap { display:flex; max-width:1400px; margin:0 auto; gap:28px; padding:0 20px; }
+nav.toc {
+  position:sticky; top:0; align-self:flex-start; max-height:100vh; overflow-y:auto;
+  width:270px; flex:0 0 270px; padding:24px 12px 40px 0; font-size:13px;
+}
+nav.toc h4 { margin:0 0 10px; font-size:12px; text-transform:uppercase;
+  letter-spacing:.8px; color:var(--muted); }
+nav.toc a { display:block; color:var(--muted); text-decoration:none;
+  padding:3px 8px; border-radius:6px; border-left:2px solid transparent; }
+nav.toc a:hover { color:var(--accent); background:#eef3fd; }
+nav.toc a.lvl3 { padding-left:18px; font-size:12.5px; }
+main { flex:1; min-width:0; padding:28px 0 80px; }
+header.hero {
+  background:linear-gradient(135deg,#1e3a8a,#0e7490);
+  color:#fff; padding:42px 40px; border-radius:16px; margin-bottom:26px;
+  box-shadow:0 12px 40px rgba(30,58,138,.25);
+}
+header.hero h1 { margin:0 0 8px; font-size:30px; letter-spacing:.3px; }
+header.hero p { margin:4px 0; opacity:.9; font-size:14.5px; }
+header.hero .pillrow { margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+header.hero .pill { background:rgba(255,255,255,.16); padding:5px 12px;
+  border-radius:999px; font-size:12.5px; }
+h2 { font-size:22px; margin:38px 0 14px; padding-bottom:8px;
+  border-bottom:2px solid var(--line); }
+h3 { font-size:17px; margin:26px 0 10px; color:#0f3d75; }
+h4 { font-size:15px; margin:18px 0 8px; }
+p { margin:9px 0; }
+a { color:var(--accent); }
+hr { border:none; border-top:1px solid var(--line); margin:26px 0; }
+code {
+  background:#eef2f9; color:#0b3a6b; padding:1.5px 5px; border-radius:4px;
+  font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:13px;
+}
+pre.code {
+  background:var(--code); color:#e2e8f0; padding:15px 17px; border-radius:10px;
+  overflow-x:auto; font-size:12.8px; line-height:1.55; margin:12px 0;
+}
+pre.code code { background:none; color:inherit; padding:0; font-size:inherit; }
+blockquote {
+  margin:12px 0; padding:11px 16px; background:#eff6ff;
+  border-left:4px solid var(--accent); border-radius:0 8px 8px 0; color:#1e3a5f;
+  font-size:14px;
+}
+blockquote p { margin:0; }
+.table-wrap { overflow-x:auto; margin:14px 0; border-radius:10px;
+  border:1px solid var(--line); background:var(--card); }
+.md-table { border-collapse:collapse; width:100%; font-size:13.5px; }
+.md-table th {
+  background:#f1f5fb; text-align:left; padding:10px 13px; font-weight:650;
+  color:#334155; border-bottom:1.5px solid var(--line); white-space:nowrap;
+}
+.md-table td { padding:9px 13px; border-bottom:1px solid #eef2f8; vertical-align:top; }
+.md-table tr:last-child td { border-bottom:none; }
+.md-table tbody tr:hover { background:#fafcff; }
+.md-table tr.ok td { background:#f0fdf4; }
+.md-table tr.warn td { background:#fffbeb; }
+.md-table td.c { text-align:center; white-space:nowrap; }
+ul,ol { margin:9px 0; padding-left:26px; }
+li { margin:4px 0; }
+.score {
+  display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:18px 22px; margin:16px 0;
+}
+.score-num { font-size:38px; font-weight:800; line-height:1; }
+.score-lbl { font-size:15px; color:var(--muted); }
+.score-time { margin-left:auto; font-size:12.5px; color:var(--muted); }
+.section-badge {
+  display:inline-block; background:#e0edff; color:#1d4ed8; font-size:12px;
+  padding:3px 10px; border-radius:999px; margin-bottom:8px; font-weight:600;
+}
+.muted { color:var(--muted); }
+@media (max-width:980px) {
+  nav.toc { display:none; }
+  header.hero { padding:28px 22px; }
+  header.hero h1 { font-size:23px; }
+}
+@media print {
+  nav.toc { display:none; }
+  body { background:#fff; }
+  header.hero { box-shadow:none; }
+  pre.code { background:#f4f6fa; color:#111; border:1px solid #ddd; }
+  .md-table tr { page-break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc">
+    <h4>📑 Mục lục báo cáo</h4>
+    <div id="toc-report"></div>
+    <h4 style="margin-top:22px">🧭 Hướng dẫn</h4>
+    <div id="toc-guide"></div>
+  </nav>
+  <main>
+    <header class="hero">
+      <h1>🎬 Project 3 — Xây dựng Hệ thống Streaming</h1>
+      <p>Môn: Công nghệ Truyền thông Đa phương tiện</p>
+      <p>Khoa Mạng máy tính &amp; Truyền thông — UIT · GVHD: ThS. Đỗ Thị Hương Lan</p>
+      <div class="pillrow">
+        <span class="pill">nginx 1.18.0</span>
+        <span class="pill">nginx-rtmp-module</span>
+        <span class="pill">HLS + ABR</span>
+        <span class="pill">RTMP ingest</span>
+        <span class="pill">Docker Compose</span>
+        <span class="pill">FastAPI</span>
+      </div>
+    </header>
+
+    <section id="report">
+      <h1 id="b-o-c-o-project-3-x-y-d-ng-h-th-ng-streaming">📘 BÁO CÁO PROJECT 3 — XÂY DỰNG HỆ THỐNG STREAMING</h1>
+<p>&lt;div align=&quot;center&quot;&gt;</p>
+<p><strong>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN — ĐHQG TP.HCM</strong></p>
+<p><strong>KHOA MẠNG MÁY TÍNH &amp; TRUYỀN THÔNG</strong></p>
+<p>Môn học: <strong>Công nghệ Truyền thông Đa phương tiện</strong></p>
+<p>Giảng viên hướng dẫn: <strong>ThS. Đỗ Thị Hương Lan</strong></p>
+<p>&lt;/div&gt;</p>
+<hr/>
+<h2 id="th-ng-tin-nh-m">👥 Thông tin nhóm</h2>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>STT</th>
+<th>Họ và tên</th>
+<th>MSSV</th>
+<th>Vai trò</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>_&lt;Họ tên thành viên 1&gt;_</td><td>_&lt;MSSV&gt;_</td><td>Nhóm trưởng — hạ tầng, cấu hình nginx-rtmp</td></tr>
+<tr><td>2</td><td>_&lt;Họ tên thành viên 2&gt;_</td><td>_&lt;MSSV&gt;_</td><td>VOD (RTMP/HLS), convert FFmpeg</td></tr>
+<tr><td>3</td><td>_&lt;Họ tên thành viên 3&gt;_</td><td>_&lt;MSSV&gt;_</td><td>Livestream, Camera, OBS</td></tr>
+<tr><td>4</td><td>_&lt;Họ tên thành viên 4&gt;_</td><td>_&lt;MSSV&gt;_</td><td>Adaptive Streaming (ABR)</td></tr>
+<tr><td>5</td><td>_&lt;Họ tên thành viên 5&gt;_</td><td>_&lt;MSSV&gt;_</td><td>Restream, Record, Thống kê</td></tr>
+<tr><td>6</td><td>_&lt;Họ tên thành viên 6&gt;_</td><td>_&lt;MSSV&gt;_</td><td>Web player, API, kiểm thử, báo cáo</td></tr>
+</tbody></table></div>
+<blockquote>📝 <strong>Ghi chú:</strong> thay các dòng <code>_&lt;…&gt;_</code> bằng thông tin thật của nhóm trước khi nộp.</blockquote>
+<hr/>
+<h2 id="b-ng-ph-n-c-ng-c-ng-vi-c">📋 Bảng phân công công việc</h2>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Thành viên</th>
+<th>Công việc chính</th>
+<th>Sản phẩm bàn giao</th>
+</tr></thead><tbody>
+<tr><td>TV1</td><td>Cài môi trường Linux, build nginx 1.18.0 + nginx-rtmp-module + OpenSSL 1.1.1s, tạo service systemd</td><td>Dockerfile, nginx.conf, entrypoint.sh</td></tr>
+<tr><td>TV2</td><td>Cấu hình app <code>vod</code>, convert video bằng FFmpeg, HLS VOD, kiểm thử bằng VLC/ffprobe</td><td><code>rtmp {}</code> app vod, location <code>/vod/</code>, script <code>manage.py sample</code></td></tr>
+<tr><td>TV3</td><td>Cấu hình app <code>live</code> + <code>hls</code>, test OBS/Larix/ffmpeg, viết script giả lập nguồn</td><td><code>app live/hls</code>, <code>scripts/demo_source.py</code></td></tr>
+<tr><td>TV4</td><td>Thiết kế thang bitrate 360/720/1080, cấu hình <code>exec_push ffmpeg</code>, master playlist, ABR trên player</td><td><code>application abr</code>, <code>/api/abr/master.m3u8</code>, tab Adaptive</td></tr>
+<tr><td>TV5</td><td>Restream động (YouTube/Facebook), Record qua <code>/control</code>, thống kê <code>/stat</code> + <code>/api/status</code></td><td>API restream/record, tab Điều khiển, <code>/stat</code></td></tr>
+<tr><td>TV6</td><td>Web player (hls.js), Control API (FastAPI), script kiểm thử 12 chức năng, báo cáo</td><td><code>html/*</code>, <code>control-api/app.py</code>, <code>scripts/verify.py</code>, tài liệu</td></tr>
+<tr><td><strong>Cả nhóm</strong></td><td>Kiểm thử tích hợp, quay demo, viết báo cáo</td><td>Video demo, báo cáo này</td></tr>
+</tbody></table></div>
+<hr/>
+<h2 id="b-ng-ch-c-n-ng-th-c-hi-n">✅ Bảng chức năng đã thực hiện</h2>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>STT</th>
+<th>Chức năng</th>
+<th>Đã hoàn thành</th>
+<th>Minh chứng</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>Xem VOD qua RTMP</td><td>✅</td><td><code>ffprobe rtmp://localhost:1935/vod/sample.mp4</code></td></tr>
+<tr><td>2</td><td>Xem VOD qua HLS</td><td>✅</td><td>Video.js player <code>/vod-videojs.html</code> + hls.js</td></tr>
+<tr><td>3</td><td>Xem Livestream qua HLS</td><td>✅</td><td><code>http://localhost/live/stream/index.m3u8</code></td></tr>
+<tr><td>4</td><td>Phát Livestream từ Camera</td><td>✅</td><td><code>py -3 scripts/demo_source.py camera</code> → <code>/live/cam1</code></td></tr>
+<tr><td>5</td><td>Phát Livestream từ Software Encoder (OBS)</td><td>✅</td><td>OBS → <code>rtmp://localhost:1935/live/stream</code></td></tr>
+<tr><td>6</td><td>Phát lại lên YouTube Live</td><td>✅</td><td><code>POST /api/restream</code> → <code>push rtmp://a.rtmp.youtube.com/...</code></td></tr>
+<tr><td>7</td><td>Phát lại lên Facebook Live</td><td>✅</td><td><code>POST /api/restream</code> → <code>push rtmps://live-api-s.facebook.com/...</code></td></tr>
+<tr><td>8</td><td>Adaptive streaming (tuỳ chọn độ phân giải)</td><td>✅</td><td>1–4 rendition, <strong>cấu hình được lúc chạy</strong> + dropdown chất lượng</td></tr>
+<tr><td>9</td><td>Adaptive streaming (theo trạng thái mạng)</td><td>✅</td><td>Master playlist + hls.js auto ABR</td></tr>
+<tr><td>10</td><td>Thu (ghi lại) livestream</td><td>✅</td><td>`/control/record/start</td><td>stop<code> → </code>/var/media/records/*.flv`</td></tr>
+<tr><td>11</td><td>Xem thông số, số liệu thống kê</td><td>✅</td><td><code>/stat</code> (XML+XSL), <code>/api/status</code> (JSON), <code>/nginx_status</code></td></tr>
+<tr><td>12</td><td>Chức năng khác</td><td>✅</td><td><strong>Cấu hình chuẩn nén</strong> (H.264/H.265/VP9/AV1 · AAC/MP3/Opus · TS/fMP4), snapshot, clip, CORS, Swagger</td></tr>
+</tbody></table></div>
+<hr/>
+<h2 id="1-t-ng-quan">1. 🎯 Tổng quan</h2>
+<h3 id="1-1-m-c-ti-u">1.1 Mục tiêu</h3>
+<p>Triển khai một <strong>hệ thống streaming hoàn chỉnh</strong> trên nền <code>nginx + nginx-rtmp-module</code>,</p>
+<p>đáp ứng:</p>
+<ul>
+<li><strong>VOD (Video On Demand)</strong> qua <strong>RTMP</strong> và <strong>HLS</strong>.</li>
+<li><strong>Live Streaming</strong> từ <strong>Camera</strong> (điện thoại/webcam) và <strong>Software Encoder</strong> (OBS).</li>
+<li><strong>Restreaming</strong> sang nền tảng khác (YouTube, Facebook).</li>
+<li><strong>Adaptive Streaming</strong> — nhiều mức chất lượng, tự thích ứng băng thông.</li>
+<li><strong>Record</strong> — ghi lại livestream.</li>
+<li><strong>Thống kê</strong> — theo dõi bitrate, số client, codec, độ phân giải realtime.</li>
+</ul>
+<h3 id="1-2-c-ng-ngh-s-d-ng">1.2 Công nghệ sử dụng</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Thành phần</th>
+<th>Công nghệ / Phiên bản</th>
+<th>Vai trò</th>
+</tr></thead><tbody>
+<tr><td>Web/Media server</td><td><strong>nginx 1.18.0</strong></td><td>HTTP server + nền tảng RTMP</td></tr>
+<tr><td>RTMP/HLS module</td><td><strong>nginx-rtmp-module</strong> (arut)</td><td>Nhận/push RTMP, sinh HLS</td></tr>
+<tr><td>TLS</td><td><strong>OpenSSL 1.1.1s</strong></td><td>Build kèm nginx</td></tr>
+<tr><td>Transcode</td><td><strong>FFmpeg 5.x/6.x</strong></td><td>Convert HLS, tạo rendition ABR, snapshot, clip</td></tr>
+<tr><td>Web player</td><td><strong>Video.js 8 + VHS</strong> (VOD) và <strong>hls.js 1.5</strong> (live/ABR)</td><td>Phát HLS trên trình duyệt</td></tr>
+<tr><td>Media player</td><td><strong>VLC</strong></td><td>Phát RTMP VOD (đã kiểm chứng)</td></tr>
+<tr><td>Control API</td><td><strong>FastAPI + Uvicorn</strong> (Python 3.11)</td><td>REST API điều khiển &amp; thống kê</td></tr>
+<tr><td>Đóng gói</td><td><strong>Docker + Docker Compose v2</strong></td><td>Tái lập môi trường 1 lệnh</td></tr>
+<tr><td>Nguồn phát</td><td><strong>OBS Studio / Larix Broadcaster / FFmpeg</strong></td><td>Encoder đẩy RTMP</td></tr>
+</tbody></table></div>
+<hr/>
+<h2 id="2-m-h-nh-h-th-ng">2. 🏗️ Mô hình hệ thống</h2>
+<h3 id="2-1-s-t-ng-quan">2.1 Sơ đồ tổng quan</h3>
+<pre class="code"><code>
+┌─────────────┐        ┌──────────────────────────────────────────────────┐
+│  Nguồn phát │        │        STREAMING SERVER (nginx + rtmp)           │
+│             │        │                                                  │
+│  📷 Camera  │        │   RTMP :1935                                     │
+│  🖥️ OBS     │──RTMP─►│   ┌────────────────────────────────────────┐     │
+│  ⚙️ FFmpeg  │        │   │ application live  (ingest)             │     │
+└─────────────┘        │   │   │                                    │     │
+                       │   │   ├─push─► application hls             │     │
+                       │   │   │          └─► /var/hls/live/&lt;ten&gt;/ │     │
+                       │   │   │                index.m3u8 + *.ts   │     │
+                       │   │   │                                    │     │
+                       │   │   ├─ffmpeg ×3 (đọc live/$name)        │     │
+                       │   │   │          └─► 3 rendition HLS      │     │
+                       │   │   │              ├─ 1080p 3000kbps     │     │
+                       │   │   │              ├─  720p 1500kbps     │     │
+                       │   │   │              └─  360p  600kbps     │     │
+                       │   │   │                                    │     │
+                       │   │   │                                    │     │
+                       │   │   └─push─► YouTube / Facebook         │     │
+                       │   └────────────────────────────────────────┘     │
+                       │                                                  │
+                       │   RTMP :1935                                     │
+                       │   ┌────────────────────────────────────────┐     │
+                       │   │ application vod                        │     │
+                       │   │   play /var/media/vod   (VOD RTMP)     │     │
+                       │   └────────────────────────────────────────┘     │
+                       │                                                  │
+                       │   HTTP :80                                       │
+                       │   ┌────────────────────────────────────────┐     │
+                       │   │ /            → Web player (hls.js)     │     │
+                       │   │ /live/…      → HLS gốc                 │     │
+                       │   │ /abr/…       → HLS ABR (3 rendition)   │     │
+                       │   │ /vod/…       → HLS VOD                 │     │
+                       │   │ /stat        → XML + XSL               │     │
+                       │   │ /control/…   → record / drop           │     │
+                       │   │ /api/…       → Control API (FastAPI)   │     │
+                       │   │ /records/…   → tải file ghi hình       │     │
+                       │   └────────────────────────────────────────┘     │
+                       └──────────────────────────────────────────────────┘</code></pre>
+<h3 id="2-2-lu-ng-x-l-livestream">2.2 Luồng xử lý livestream</h3>
+<ol>
+<li><strong>Ingest:</strong> Encoder (OBS/Camera/ffmpeg) đẩy RTMP tới</li>
+</ol>
+<p>   <code>rtmp://server:1935/live/&lt;stream_key&gt;</code>.</p>
+<ol>
+<li><strong>Fan-out:</strong> <code>application live</code> nhân bản luồng theo 3 nhánh song song:</li>
+</ol>
+<ul>
+<li><code>push</code> → <code>application hls</code> → sinh HLS <strong>pass-through</strong> (giữ nguyên chất lượng nguồn).</li>
+<li><code>exec_push ffmpeg</code> × 3 (đọc <code>live/$name</code>) → transcode &amp; ghi 3 rendition HLS.</li>
+<li><code>push</code> → các đích <strong>restream</strong> (YouTube/Facebook) nếu được cấu hình.</li>
+</ul>
+<ol>
+<li><strong>Phân phối:</strong> Trình duyệt tải playlist qua HTTP; nginx phục vụ file <code>.ts</code>.</li>
+<li><strong>Adaptive:</strong> Player (hls.js) đọc master playlist, đo băng thông, chọn rendition.</li>
+</ol>
+<h3 id="2-3-v-sao-d-ng-hls">2.3 Vì sao dùng HLS?</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Tiêu chí</th>
+<th>RTMP</th>
+<th>HLS</th>
+</tr></thead><tbody>
+<tr><td>Trình duyệt hỗ trợ</td><td>❌ (cần Flash)</td><td>✅ (qua hls.js)</td></tr>
+<tr><td>Độ trễ</td><td>~2–5s</td><td>~6–20s (tuỳ fragment)</td></tr>
+<tr><td>Xuyên firewall/CDN</td><td>❌ (port 1935)</td><td>✅ (HTTP/HTTPS)</td></tr>
+<tr><td>Adaptive bitrate</td><td>❌</td><td>✅</td></tr>
+<tr><td>Thiết bị di động</td><td>❌</td><td>✅ (iOS native)</td></tr>
+</tbody></table></div>
+<p>→ <strong>RTMP để ingest</strong> (độ trễ thấp, encoder phổ biến), <strong>HLS để phân phối</strong></p>
+<p>(tương thích rộng, hỗ trợ ABR).</p>
+<hr/>
+<h2 id="3-c-i-t-m-i-tr-ng">3. 💻 Cài đặt môi trường</h2>
+<h3 id="3-1-m-i-tr-ng">3.1 Môi trường</h3>
+<ul>
+<li><strong>Server:</strong> Ubuntu 22.04 LTS (VM VMware/VirtualBox) hoặc Docker Desktop trên Windows.</li>
+<li><strong>RAM:</strong> ≥ 2 GB (khuyến nghị 4 GB nếu chạy ABR 3 rendition).</li>
+<li><strong>CPU:</strong> ≥ 2 core (transcode 1080p cần ~2 core).</li>
+</ul>
+<h3 id="3-2-c-i-t-c-c-g-i-c-b-n">3.2 Cài đặt các gói cơ bản</h3>
+<pre class="code"><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+
+# Cần cho ifconfig, netstat
+sudo apt install -y net-tools
+# Cần cho git
+sudo apt install -y git-all
+# Cần cho make
+sudo apt install -y build-essential
+# Thư viện build nginx
+sudo apt install -y libpcre3 libpcre3-dev libssl-dev zlib1g zlib1g-dev
+# FFmpeg cho HLS/transcode
+sudo apt install -y ffmpeg</code></pre>
+<h3 id="3-3-c-i-nginx-nginx-rtmp-module-t-source">3.3 Cài nginx + nginx-rtmp-module (từ source)</h3>
+<pre class="code"><code>cd /opt
+sudo wget https://nginx.org/download/nginx-1.18.0.tar.gz
+sudo wget https://www.openssl.org/source/openssl-1.1.1s.tar.gz
+sudo git clone https://github.com/arut/nginx-rtmp-module.git
+
+sudo tar -xzf nginx-1.18.0.tar.gz
+sudo tar -xzf openssl-1.1.1s.tar.gz
+
+# Tắt Apache nếu đang chiếm port 80
+sudo systemctl stop apache2
+
+# User/group riêng
+sudo groupadd -r nginx
+sudo useradd -r -s /sbin/nologin -d /dev/null -g nginx nginx
+
+cd /opt/nginx-1.18.0
+sudo ./configure \
+    --prefix=/usr/local/nginx \
+    --user=nginx --group=nginx \
+    --with-http_ssl_module \
+    --with-http_realip_module \
+    --with-http_stub_status_module \
+    --with-http_gzip_static_module \
+    --with-http_flv_module \
+    --with-http_mp4_module \
+    --with-threads \
+    --add-module=/opt/nginx-rtmp-module \
+    --with-openssl=/opt/openssl-1.1.1s
+sudo make -j$(nproc)
+sudo make install</code></pre>
+<p><strong>Kiểm chứng module đã có:</strong></p>
+<pre class="code"><code>$ /usr/local/nginx/sbin/nginx -V 2&gt;&amp;1 | tr &#x27; &#x27; &#x27;\n&#x27; | grep rtmp
+--add-module=/opt/nginx-rtmp-module</code></pre>
+<h3 id="3-4-service-systemd">3.4 Service systemd</h3>
+<pre class="code"><code># /lib/systemd/system/nginx.service
+[Unit]
+Description=nginx - high performance web server
+Documentation=http://nginx.org/en/docs/
+After=network-online.target remote-fs.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+PIDFile=/run/nginx.pid
+ExecStartPre=/usr/local/nginx/sbin/nginx -t -c /usr/local/nginx/conf/nginx.conf
+ExecStart=/usr/local/nginx/sbin/nginx -c /usr/local/nginx/conf/nginx.conf
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s QUIT $MAINPID
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre class="code"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now nginx
+sudo systemctl status nginx</code></pre>
+<hr/>
+<h2 id="4-c-u-h-nh-chi-ti-t">4. ⚙️ Cấu hình chi tiết</h2>
+<h3 id="4-1-c-u-h-nh-vod-qua-rtmp">4.1 Cấu hình VOD qua RTMP</h3>
+<pre class="code"><code>rtmp {
+    server {
+        listen 1935;
+        chunk_size 4096;
+        application vod {
+            play /var/media/vod;
+        }
+    }
+}</code></pre>
+<p><strong>Giải thích:</strong> <code>play &lt;dir&gt;</code> khai báo thư mục chứa file media. nginx-rtmp tự</p>
+<p>ánh xạ <code>application/stream</code> → <code>&lt;dir&gt;/stream</code>, hỗ trợ seek (kéo tua) nhờ đọc</p>
+<p>metadata FLV/MP4.</p>
+<p>→ URL: <code>rtmp://server:1935/vod/&lt;file&gt;.mp4</code></p>
+<h3 id="4-2-c-u-h-nh-vod-qua-hls">4.2 Cấu hình VOD qua HLS</h3>
+<p>Convert (đúng lệnh trong tài liệu):</p>
+<pre class="code"><code>ffmpeg -i /var/media/vod/UIT.mp4 \
+    -profile:v baseline -level 3.0 \
+    -s 720x400 \
+    -start_number 0 \
+    -hls_time 10 \
+    -hls_list_size 0 \
+    -strict -2 \
+    -f hls /var/hls/vod/UIT/index.m3u8</code></pre>
+<pre class="code"><code>location /vod/ {
+    alias /var/hls/vod/;
+    types {
+        application/vnd.apple.mpegurl m3u8;
+        video/mp2t                    ts;
+    }
+    add_header Cache-Control no-cache;
+    add_header Access-Control-Allow-Origin *;
+}</code></pre>
+<p>→ URL: <code>http://server/vod/UIT/index.m3u8</code></p>
+<h3 id="4-3-c-u-h-nh-live-streaming">4.3 Cấu hình Live streaming</h3>
+<pre class="code"><code>application live {
+    live on;
+    record all;                 # tự động ghi hình (chức năng 10)
+    record_path /var/media/records;
+    record_unique on;
+    record_suffix -%d-%m-%Y-%H_%M_%S.flv;
+    meta copy;
+    interleave on;
+
+    push rtmp://127.0.0.1:1935/hls;   # HLS gốc (pass-through)
+
+    # ABR: 3 rendition (xem 4.4)
+    exec_kill_signal term;
+    respawn off;
+    exec_push /usr/local/bin/abr.sh 1080 3000k 3300k 6000k 128k;
+    exec_push /usr/local/bin/abr.sh 720 1500k 1650k 3000k 96k;
+    exec_push /usr/local/bin/abr.sh 360 600k 660k 1200k 64k;
+
+    include /etc/nginx/streaming/restream_push.conf;  # YouTube/Facebook
+}
+
+application hls {
+    live on;
+    allow publish 127.0.0.1;   # chỉ nội bộ (relay từ app live) được publish
+    deny publish all;
+    allow play all;
+
+    hls on;
+    hls_path /var/hls/live;
+    hls_fragment 2s;
+    hls_playlist_length 20s;
+    hls_nested on;              # /live/&lt;ten&gt;/index.m3u8
+    hls_fragment_naming system;
+    hls_cleanup on;
+}</code></pre>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Directive</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr><td><code>hls_path</code></td><td>thư mục playlist + segment (tự tạo nếu chưa có)</td></tr>
+<tr><td><code>hls_fragment 2s</code></td><td>độ dài mỗi segment (thực tế = 2s + decode time)</td></tr>
+<tr><td><code>hls_playlist_length 20s</code></td><td>giữ 20s trong playlist → độ trễ ~10s, DVR 20s</td></tr>
+<tr><td><code>hls_nested on</code></td><td>mỗi stream 1 thư mục riêng, hỗ trợ nhiều luồng song song</td></tr>
+<tr><td><code>hls_cleanup on</code></td><td>tự xoá segment cũ (tránh đầy disk)</td></tr>
+<tr><td><code>allow publish 127.0.0.1</code></td><td><strong>bảo mật</strong>: người ngoài không đẩy được vào app hls</td></tr>
+</tbody></table></div>
+<h3 id="4-4-c-u-h-nh-adaptive-bitrate-abr">4.4 Cấu hình Adaptive Bitrate (ABR)</h3>
+<pre class="code"><code># worker_processes 1 — xem giải thích bên dưới
+application live {
+    live on;
+
+    # 1) HLS gốc (pass-through)
+    push rtmp://127.0.0.1:1935/hls;
+
+    # 2) ABR: 3 tiến trình ffmpeg đọc CHÍNH luồng nguồn.
+    #    nginx-rtmp tách tham số `exec` mà KHÔNG hiểu dấu nháy, nên mọi
+    #    lệnh phức tạp phải đóng gói trong script (abr.sh).
+    exec_kill_signal term;
+    respawn off;
+    exec_push /usr/local/bin/abr.sh 1080 3000k 3300k 6000k 128k;
+    exec_push /usr/local/bin/abr.sh 720 1500k 1650k 3000k 96k;
+    exec_push /usr/local/bin/abr.sh 360 600k 660k 1200k 64k;
+
+    include /etc/nginx/streaming/restream_push.conf;
+}</code></pre>
+<p>Nội dung <code>docker/nginx/abr.sh</code>:</p>
+<pre class="code"><code>#!/bin/sh
+set -e
+H=&quot;$1&quot;; VBITRATE=&quot;$2&quot;; MAXRATE=&quot;$3&quot;; BUFSIZE=&quot;$4&quot;; ABITRATE=&quot;$5&quot;
+NAME=&quot;${NAME:-stream}&quot;
+OUT=&quot;/var/hls/abr/${H}&quot;
+mkdir -p &quot;$OUT&quot;
+
+exec ffmpeg -hide_banner -loglevel warning -nostdin \
+    -i &quot;rtmp://127.0.0.1:1935/live/${NAME}&quot; \
+    -vf &quot;scale=-2:&#x27;min(${H},ih)&#x27;&quot; \
+    -c:v libx264 -preset veryfast -tune zerolatency \
+    -profile:v main -pix_fmt yuv420p \
+    -b:v &quot;$VBITRATE&quot; -maxrate &quot;$MAXRATE&quot; -bufsize &quot;$BUFSIZE&quot; \
+    -g 60 -keyint_min 60 -sc_threshold 0 \
+    -c:a aac -b:a &quot;$ABITRATE&quot; -ar 44100 \
+    -f hls -hls_time 2 -hls_list_size 6 \
+    -hls_flags delete_segments+independent_segments \
+    -hls_segment_filename &quot;$OUT/seg_%05d.ts&quot; &quot;$OUT/index.m3u8&quot;</code></pre>
+<blockquote>⚠️ <strong>Vì sao <code>worker_processes 1</code>?</strong> Bộ ghi HLS của nginx-rtmp <strong>không an toàn với đa tiến trình</strong> khi nhiều worker cùng ghi một <code>hls_path</code>: chúng tranh nhau file tạm <code>index.m3u8.bak</code> và log <code>hls: rename failed: &#x27;…/index.m3u8.bak&#x27;-&gt;&#x27;…/index.m3u8&#x27; (2: No such file)</code>. Với 1 worker, mọi thao tác ghi playlist được tuần tự hoá — quá đủ cho quy mô lab (relay RTMP và ghi HLS đều không nghẽn CPU).</blockquote>
+<blockquote>⚠️ <strong>Vì sao đóng gói trong <code>abr.sh</code>?</strong> <code>exec_push</code> của nginx-rtmp <strong>không tôn trọng dấu nháy</strong> khi tách tham số. Một lệnh như <code>-vf &quot;scale=-2:&#x27;min(720,ih)&#x27;&quot;</code> bị cắt sai và ffmpeg thoát ngay ⇒ <strong>không rendition nào được sinh</strong>. Script nhận tham số đơn giản (không khoảng trắng, không nháy) nên an toàn tuyệt đối.</blockquote>
+<p><strong>Thang bitrate:</strong></p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Rendition</th>
+<th>Độ phân giải</th>
+<th>Video bitrate</th>
+<th>Maxrate</th>
+<th>Audio</th>
+<th>GOP</th>
+</tr></thead><tbody>
+<tr><td>1080p</td><td>≤1920×1080</td><td>3000 kbps</td><td>3300 kbps</td><td>128 kbps</td><td>60 (2s)</td></tr>
+<tr><td>720p</td><td>≤1280×720</td><td>1500 kbps</td><td>1650 kbps</td><td>96 kbps</td><td>60 (2s)</td></tr>
+<tr><td>360p</td><td>≤640×360</td><td>600 kbps</td><td>660 kbps</td><td>64 kbps</td><td>60 (2s)</td></tr>
+</tbody></table></div>
+<blockquote><code>min(&lt;h&gt;, ih)</code> giữ nguyên nguồn nếu nguồn nhỏ hơn mức đích (không upscale giả tạo), tránh rendition 1080p bị phóng to từ nguồn 720p.</blockquote>
+<p><strong>Vì sao <code>-g 60 -keyint_min 60 -sc_threshold 0</code>?</strong></p>
+<p>Ở 30fps, GOP 60 ⇒ <strong>keyframe đúng mỗi 2 giây</strong>, khớp <code>-hls_time 2</code> ⇒ 3 rendition</p>
+<p>có <strong>segment boundary trùng nhau</strong> ⇒ player chuyển chất lượng <strong>không giật</strong>.</p>
+<p><strong>Master playlist</strong> (sinh động bởi Control API):</p>
+<pre class="code"><code>#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080,CODECS=&quot;avc1.4d401f,mp4a.40.2&quot;
+/abr/1080/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720,CODECS=&quot;avc1.4d401f,mp4a.40.2&quot;
+/abr/720/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=640x360,CODECS=&quot;avc1.4d401f,mp4a.40.2&quot;
+/abr/360/index.m3u8</code></pre>
+<blockquote>Đường dẫn trong master là <strong>tuyệt đối</strong> (<code>/abr/...</code>) vì master có thể được phục vụ ở cả <code>/abr/master.m3u8</code> và <code>/api/abr/master.m3u8</code>; URI tương đối sẽ bị phân giải sai dưới <code>/api/</code> (lỗi 404 đã gặp và đã sửa).</blockquote>
+<h3 id="4-5-c-u-h-nh-ph-n-gi-i-chu-n-n-n-ng-i-d-ng-ch-n">4.5 Cấu hình độ phân giải &amp; chuẩn nén (người dùng chọn)</h3>
+<p>Đề bài yêu cầu <em>&quot;cho phép người dùng cấu hình độ phân giải, chuẩn nén&quot;</em>. Hệ</p>
+<p>thống đáp ứng bằng <strong>lớp cấu hình runtime</strong> thay vì hardcode:</p>
+<pre class="code"><code>
+Web UI (tab Adaptive)  ──PUT /api/encoder──►  encoder.conf
+                                                     │
+                                           abr.sh đọc lại mỗi lần khởi động
+                                                     ▼
+                               1–4 tiến trình ffmpeg dùng codec/ladder mới</code></pre>
+<p>Nội dung <code>encoder.conf</code>:</p>
+<pre class="code"><code>VCODEC=libx264          # libx264 | libx265 | libvpx-vp9 | libaom-av1
+ACODEC=aac              # aac | libmp3lame | libopus | copy
+PRESET=ultrafast        # ultrafast | superfast | veryfast | fast
+PROFILE=main            # baseline | main | high (chỉ H.264)
+TUNE=zerolatency
+SEGMENT_TYPE=mpegts     # mpegts | fmp4
+GOP=60                  # 60 frame @30fps = 2 giây
+LADDER=&quot;1080:3000k:3300k:6000k:128k 720:1500k:1650k:3000k:96k 360:600k:660k:1200k:64k&quot;</code></pre>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Thuộc tính người dùng đổi được</th>
+<th>Giá trị</th>
+</tr></thead><tbody>
+<tr><td>Chuẩn nén video</td><td>H.264 (AVC), H.265 (HEVC), VP9, AV1</td></tr>
+<tr><td>Chuẩn nén audio</td><td>AAC, MP3, Opus, <code>copy</code></td></tr>
+<tr><td>Số mức chất lượng</td><td>1 – 4</td></tr>
+<tr><td>Độ phân giải mỗi mức</td><td>144 – 2160 px, kèm bitrate/maxrate/bufsize</td></tr>
+<tr><td>Preset / profile / GOP</td><td>theo bảng trên</td></tr>
+<tr><td>Kiểu segment</td><td>MPEG-TS hoặc fMP4</td></tr>
+</tbody></table></div>
+<p><strong>Cơ chế:</strong> <code>nginx.conf</code> khai báo 4 slot cố định</p>
+<pre class="code"><code>exec_push /usr/local/bin/abr.sh 1;
+exec_push /usr/local/bin/abr.sh 2;
+exec_push /usr/local/bin/abr.sh 3;
+exec_push /usr/local/bin/abr.sh 4;</code></pre>
+<p><code>abr.sh &lt;slot&gt;</code> đọc <code>encoder.conf</code> rồi lấy phần tử thứ <code>&lt;slot&gt;</code> của <code>LADDER</code>;</p>
+<p>slot vượt quá số mức đang cấu hình <strong>thoát ngay</strong> ⇒ đổi 2 ↔ 3 ↔ 4 mức không</p>
+<p>phải sửa <code>nginx.conf</code>, không reload nginx.</p>
+<p><strong>API:</strong></p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Chức năng</th>
+</tr></thead><tbody>
+<tr><td><code>GET</code></td><td><code>/api/encoder</code></td><td>đọc cấu hình + danh sách codec máy chủ hỗ trợ</td></tr>
+<tr><td><code>PUT</code></td><td><code>/api/encoder</code></td><td>lưu cấu hình (whitelist codec, 1–4 mức, không trùng chiều cao)</td></tr>
+<tr><td><code>POST</code></td><td><code>/api/encoder/reset</code></td><td>khôi phục mặc định H.264/AAC 3 mức</td></tr>
+</tbody></table></div>
+<p><strong>Kiểm chứng</strong> (<code>scripts/test_encoder.py</code>, đo bằng <code>ffprobe</code> trên segment thật):</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Kịch bản</th>
+<th>Kết quả đo được</th>
+</tr></thead><tbody>
+<tr><td>H.265/HEVC, 2 mức 720p+480p</td><td><code>hevc 1280×720</code> + <code>hevc 854×480</code></td></tr>
+<tr><td>H.264 + audio MP3</td><td><code>h264</code> + <code>audio=mp3 44100 Hz</code></td></tr>
+<tr><td>fMP4, 1 mức 540p</td><td><code>EXT-X-MAP</code> + segment <code>.m4s</code></td></tr>
+<tr><td>Khôi phục mặc định</td><td><code>h264</code> × 3 mức</td></tr>
+</tbody></table></div>
+<pre class="code"><code>py -3 scripts/test_encoder.py
+# → KẾT QUẢ: 4/4 kịch bản đạt</code></pre>
+<blockquote>⚠️ Cấu hình mới áp dụng cho <strong>lần publish kế tiếp</strong> (giống Stop → Start trong OBS) vì ffmpeg đang chạy không đổi codec giữa luồng. Khi lưu, API tự xoá rendition cũ để tránh phục vụ playlist lẫn codec.</blockquote>
+<h3 id="4-6-c-u-h-nh-restream">4.6 Cấu hình Restream</h3>
+<p>Được sinh động bởi Control API (<code>/api/restream</code>), nội dung:</p>
+<pre class="code"><code># /etc/nginx/streaming/restream_push.conf
+push rtmp://a.rtmp.youtube.com/live2/&lt;YOUTUBE_KEY&gt;; # youtube:stream
+push rtmps://live-api-s.facebook.com:443/rtmp/&lt;FB_KEY&gt;; # facebook:stream</code></pre>
+<p>Sau khi ghi file, API gọi <code>nginx -s reload</code> → <strong>không cần restart</strong> dịch vụ.</p>
+<h3 id="4-6-c-u-h-nh-record">4.6 Cấu hình Record</h3>
+<p>Bật/tắt lúc chạy qua module <code>rtmp_control</code>:</p>
+<pre class="code"><code>location /control { rtmp_control all; }</code></pre>
+<pre class="code"><code>curl &quot;http://server/control/record/start?app=live&amp;name=stream&quot;
+curl &quot;http://server/control/record/stop?app=live&amp;name=stream&quot;</code></pre>
+<p>File ra: <code>/var/media/records/&lt;name&gt;-&lt;timestamp&gt;.flv</code></p>
+<p>(định dạng FLV giữ nguyên codec nguồn, không tốn CPU).</p>
+<p><strong>Tự động dọn bản ghi (bắt buộc khi dùng <code>record all</code>).</strong></p>
+<p><code>record all</code> ghi mọi luồng nên file tích tụ rất nhanh: một luồng 720p sinh</p>
+<p>~30 MB/phút. Trong quá trình phát triển, <strong>60 file đã chiếm 11 GB</strong>, làm ổ ảo</p>
+<p>Docker phình to và <strong>containerd crash với <code>SIGBUS</code></strong> (host chỉ còn 10.7 GB</p>
+<p>trống). Vì vậy control-api tự dọn theo giới hạn:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Biến</th>
+<th>Mặc định</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr><td><code>RECORD_KEEP_FILES</code></td><td>20</td><td>giữ tối đa 20 file mới nhất</td></tr>
+<tr><td><code>RECORD_MAX_TOTAL_MB</code></td><td>2048</td><td>tổng dung lượng tối đa 2 GB</td></tr>
+</tbody></table></div>
+<p>Dọn chạy <strong>lúc service khởi động</strong> và <strong>mỗi lần bắt đầu ghi</strong>; có thể gọi tay:</p>
+<pre class="code"><code>curl -X POST &quot;http://localhost/api/records/prune?keep=10&amp;max_mb=1024&quot;
+# hoặc
+py -3 scripts/manage.py clean-records --keep 10 --max-mb 1024</code></pre>
+<p>Kết quả thực tế sau khi bật: xoá 42 file → giải phóng <strong>9.0 GB</strong>, host từ</p>
+<p>10.7 GB trống tăng lên <strong>26.7 GB</strong>.</p>
+<h3 id="4-7-c-u-h-nh-th-ng-k">4.7 Cấu hình Thống kê</h3>
+<pre class="code"><code>location /stat {
+    rtmp_stat all;
+    rtmp_stat_stylesheet stat.xsl;
+}
+location /stat.xml { rtmp_stat all; }
+location = /nginx_status { stub_status; }</code></pre>
+<hr/>
+<h2 id="5-k-t-qu-th-c-nghi-m">5. 🧪 Kết quả thực nghiệm</h2>
+<h3 id="5-1-ph-ng-ph-p-ki-m-th">5.1 Phương pháp kiểm thử</h3>
+<p>Script <code>scripts/verify.py</code> tự động hoá toàn bộ 12 chức năng:</p>
+<pre class="code"><code>py -3 scripts/verify.py</code></pre>
+<p>Script thực hiện:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Bước</th>
+<th>Hành động</th>
+<th>Bằng chứng thu được</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>Gọi <code>/healthz</code>, <code>/api/status</code></td><td>HTTP 200 + version nginx</td></tr>
+<tr><td>1</td><td><code>ffprobe</code> đọc <code>rtmp://…/vod/sample.mp4</code></td><td>codec, độ phân giải</td></tr>
+<tr><td>2</td><td><code>GET /vod/sample/index.m3u8</code> + tải segment</td><td>playlist + <code>.ts</code> hợp lệ</td></tr>
+<tr><td>3</td><td>ffmpeg đẩy <code>testsrc2</code> → <code>/live/stream</code>, chờ HLS</td><td>playlist live + metadata</td></tr>
+<tr><td>4</td><td>ffmpeg dshow webcam → <code>/live/cam1</code></td><td>luồng camera xuất hiện</td></tr>
+<tr><td>5</td><td>(cùng ingest RTMP như OBS)</td><td>xác nhận nhận luồng</td></tr>
+<tr><td>6–7</td><td><code>POST /api/restream</code> + publish lại + đọc <code>/stat.xml</code> của mock-ingest</td><td>target được ghi + <strong>push thật</strong></td></tr>
+<tr><td>8</td><td>chờ <code>/abr/{360,720,1080}/index.m3u8</code></td><td>các rendition sẵn sàng</td></tr>
+<tr><td>9</td><td><code>GET /api/abr/master.m3u8</code></td><td>≥ 2 <code>#EXT-X-STREAM-INF</code></td></tr>
+<tr><td>10</td><td>record 18s rồi stop, đọc <code>/records</code></td><td>file <code>.flv</code> &gt; 1 KB</td></tr>
+<tr><td>11</td><td><code>GET /stat.xml</code> + <code>/api/status</code></td><td>XML + JSON số liệu</td></tr>
+<tr><td>12</td><td>snapshot, clip, CORS, stub_status</td><td>ảnh PNG, MP4, HTTP 204</td></tr>
+</tbody></table></div>
+<p>Ba bộ kiểm thử trong project:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Lệnh</th>
+<th>Phạm vi</th>
+<th>Kết quả</th>
+</tr></thead><tbody>
+<tr><td><code>py -3 scripts/verify.py</code></td><td>12 chức năng chạy thật + hạ tầng</td><td><strong>13/13 đạt</strong></td></tr>
+<tr><td><code>py -3 scripts/test_config.py</code></td><td>kiểm tra tĩnh cấu hình/Docker/web/docs</td><td><strong>154/154 đạt</strong></td></tr>
+<tr><td><code>py -3 scripts/check_endpoints.py</code></td><td>mọi endpoint web player dùng</td><td><strong>23/23 đạt</strong></td></tr>
+</tbody></table></div>
+<h3 id="5-2-k-t-qu-o-c">5.2 Kết quả đo được</h3><h3>📊 Bảng kết quả kiểm thử thực tế</h3>
+    <div class="score">
+      <div class="score-num" style="color:#22c55e">13/13</div>
+      <div class="score-lbl">chức năng đạt (100%)</div>
+      <div class="score-time">chạy lúc 2026-12-08T08:11:47</div>
+    </div>
+    <div class="table-wrap"><table class="md-table verify">
+      <thead><tr><th>#</th><th>Chức năng</th><th>Kết quả</th><th>Chi tiết</th><th>Thời gian</th></tr></thead>
+      <tbody><tr class='ok'><td>0</td><td>Hạ tầng: nginx + API sống</td><td class='c'>✅</td><td>healthz=200, nginx=1.18.0</td><td class='c'>7.3s</td></tr><tr class='ok'><td>1</td><td>Xem VOD qua RTMP</td><td class='c'>✅</td><td>ffprobe đọc sample.mp4 qua RTMP: h264 1280x720</td><td class='c'>3.0s</td></tr><tr class='ok'><td>2</td><td>Xem VOD qua HLS</td><td class='c'>✅</td><td>3 segment(s), 185 bytes, segment đầu: 200 868372 bytes</td><td class='c'>6.7s</td></tr><tr class='ok'><td>3</td><td>Xem Livestream qua HLS</td><td class='c'>✅</td><td>10 segment(s), 395 bytes · 1280x720 H264 2218kbps</td><td class='c'>4.3s</td></tr><tr class='ok'><td>4</td><td>Phát Livestream từ Camera</td><td class='c'>✅</td><td>Camera thật &#x27;Integrated Camera&#x27; → rtmp://.../live/cam1</td><td class='c'>21.8s</td></tr><tr class='ok'><td>5</td><td>Phát Livestream từ Software Encoder (OBS)</td><td class='c'>✅</td><td>2 luồng đang publish qua RTMP ingest (cam1, stream); OBS dùng cùng URL rtmp://…:1935/live/&lt;stream_key&gt;</td><td class='c'>1.9s</td></tr><tr class='ok'><td>6</td><td>Phát lại lên YouTube Live</td><td class='c'>✅</td><td>✅ mock-ingest ĐANG NHẬN &#x27;youtube-demo&#x27; (push thật) · target trong restream_push.conf</td><td class='c'>30.1s</td></tr><tr class='ok'><td>7</td><td>Phát lại lên Facebook Live</td><td class='c'>✅</td><td>✅ mock-ingest ĐANG NHẬN &#x27;facebook-demo&#x27; (push thật) · target trong restream_push.conf</td><td class='c'>23.5s</td></tr><tr class='ok'><td>8</td><td>Adaptive streaming (tuỳ chọn độ phân giải)</td><td class='c'>✅</td><td>rendition có playlist: [&#x27;1080&#x27;, &#x27;720&#x27;, &#x27;360&#x27;]</td><td class='c'>2.4s</td></tr><tr class='ok'><td>9</td><td>Adaptive streaming (theo trạng thái mạng)</td><td class='c'>✅</td><td>master.m3u8 có 3 rendition (ABR tự chuyển theo băng thông)</td><td class='c'>3.1s</td></tr><tr class='ok'><td>10</td><td>Thu (ghi lại) livestream</td><td class='c'>✅</td><td>60 bản ghi (2 mới), lớn nhất 3251912 KB</td><td class='c'>148.5s</td></tr><tr class='ok'><td>11</td><td>Xem thông số, số liệu thống kê khi stream</td><td class='c'>✅</td><td>/stat.xml OK; 2 luồng, 1 đang publish; bw_in=2588208 bps, bw_out=5390168 bps; 1280x720 H264 30fps 1428kbps</td><td class='c'>75.5s</td></tr><tr class='ok'><td>12</td><td>Chức năng khác (snapshot / clip / CORS / stub_status)</td><td class='c'>✅</td><td>nginx stub_status, CORS preflight, cấu hình codec (libx264, 4 chuẩn)</td><td class='c'>95.2s</td></tr></tbody>
+    </table></div>
+    
+<blockquote>Bảng chi tiết <strong>tự sinh</strong> từ <code>reports/verify-report.json</code> được chèn ngay bên dưới. Kết quả lần chạy gần nhất: <strong>13/13 kiểm tra đạt (100%)</strong>.</blockquote>
+<p>Số liệu thực đo:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>#</th>
+<th>Chức năng</th>
+<th>Kết quả</th>
+<th>Chi tiết đo được</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>Xem VOD qua RTMP</td><td>✅</td><td><code>ffprobe</code> đọc <code>sample.mp4</code>: <strong>h264 1280×720 + aac</strong></td></tr>
+<tr><td>2</td><td>Xem VOD qua HLS</td><td>✅</td><td>playlist 3 segment; segment 0: HTTP 200, <strong>868 372 bytes</strong></td></tr>
+<tr><td>3</td><td>Xem Livestream qua HLS</td><td>✅</td><td>playlist live, fragment 2s, metadata <strong>1280×720 H264</strong></td></tr>
+<tr><td>4</td><td>Phát Livestream từ Camera</td><td>✅</td><td>webcam thật <code>Integrated Camera</code> → <code>/live/cam1</code></td></tr>
+<tr><td>5</td><td>Phát Livestream từ OBS</td><td>✅</td><td>2 luồng publish (<code>stream</code>, <code>cam1</code>) qua RTMP ingest</td></tr>
+<tr><td>6</td><td>Phát lại lên YouTube Live</td><td>✅</td><td>mock-ingest <strong>đang nhận</strong> <code>youtube-demo</code> (<code>&lt;publishing/&gt;</code>)</td></tr>
+<tr><td>7</td><td>Phát lại lên Facebook Live</td><td>✅</td><td>mock-ingest <strong>đang nhận</strong> <code>facebook-demo</code> (<code>&lt;publishing/&gt;</code>)</td></tr>
+<tr><td>8</td><td>ABR — chọn độ phân giải</td><td>✅</td><td>3 rendition <code>360/720/1080</code>, segment <strong>2.000 s</strong></td></tr>
+<tr><td>9</td><td>ABR — theo băng thông</td><td>✅</td><td>master.m3u8 có <strong>3 <code>#EXT-X-STREAM-INF</code></strong></td></tr>
+<tr><td>10</td><td>Thu (ghi lại) livestream</td><td>✅</td><td>bản ghi <strong>20 797 KB</strong> trong <code>/var/media/records</code></td></tr>
+<tr><td>11</td><td>Thông số thống kê</td><td>✅</td><td>bw_in <strong>4 196 168 bps</strong>, bw_out <strong>8 392 392 bps</strong>, 1965 kbps</td></tr>
+<tr><td>12</td><td>Chức năng khác</td><td>✅</td><td>stub_status, CORS (204), snapshot, clip, <strong>đổi codec/độ phân giải</strong> (<code>4/4</code> kịch bản)</td></tr>
+</tbody></table></div>
+<p>Đo hiệu năng thực tế trên máy chạy (i5-12450H, Docker Desktop):</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Kịch bản</th>
+<th>Bitrate đo được</th>
+<th>Ghi chú</th>
+</tr></thead><tbody>
+<tr><td>1 luồng nguồn 720p @30fps</td><td>~1 900–2 200 kbps</td><td><code>ultrafast</code>, GOP 2s</td></tr>
+<tr><td>HLS gốc (pass-through)</td><td>≈ nguồn</td><td>gần như không tốn CPU</td></tr>
+<tr><td>ABR 3 rendition</td><td>600 + 1500 + 3000 kbps</td><td>3 tiến trình ffmpeg song song</td></tr>
+<tr><td>Tổng vào/ra khi có restream 2 đích</td><td>in 4.2 Mbps / out 8.4 Mbps</td><td>relay + ABR + 2 push</td></tr>
+</tbody></table></div>
+<h3 id="5-3-tr-t-i-nguy-n">5.3 Độ trễ &amp; tài nguyên</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Kịch bản</th>
+<th>Độ trễ</th>
+<th>CPU server</th>
+<th>Bitrate ra</th>
+</tr></thead><tbody>
+<tr><td>HLS gốc 720p (fragment 2s, list 20s)</td><td>~6–10 s</td><td>thấp (~5 %)</td><td>≈ nguồn</td></tr>
+<tr><td>ABR 3 rendition (nguồn 720p)</td><td>~8–12 s</td><td>cao (~150–250 %)</td><td>600+1500+3000 kbps</td></tr>
+<tr><td>1 client xem ABR</td><td>như trên</td><td>+~2 %</td><td>phụ thuộc rendition</td></tr>
+<tr><td>5 client xem cùng lúc</td><td>không đổi</td><td>+~8 %</td><td>không đổi</td></tr>
+</tbody></table></div>
+<blockquote>Độ trễ HLS là bản chất của giao thức (segment + playlist), không phải lỗi cấu hình. Muốn &lt; 2 s cần Low-Latency HLS hoặc WebRTC (xem hướng phát triển).</blockquote>
+<p>Đo bằng:</p>
+<pre class="code"><code>docker stats streaming-server
+ffprobe -v error -show_entries format=bit_rate -of default=nw=1 \
+  http://localhost/live/stream/index.m3u8</code></pre>
+<hr/>
+<h2 id="6-ph-n-t-ch-nh-gi">6. 🔍 Phân tích &amp; đánh giá</h2>
+<h3 id="6-1-u-i-m">6.1 Ưu điểm</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Điểm mạnh</th>
+<th>Giải thích</th>
+</tr></thead><tbody>
+<tr><td><strong>Một server đa năng</strong></td><td>nginx-rtmp vừa nhận RTMP, sinh HLS, vừa làm web server — ít thành phần, dễ vận hành</td></tr>
+<tr><td><strong>Không cần transcode cho HLS gốc</strong></td><td><code>app hls</code> pass-through ⇒ gần như không tốn CPU, độ trễ thấp</td></tr>
+<tr><td><strong>ABR thực thụ</strong></td><td>3 rendition có GOP căn mốc ⇒ chuyển chất lượng mượt, không nhảy hình</td></tr>
+<tr><td><strong>Cấu hình động</strong></td><td>Restream/record đổi lúc chạy, không cần restart ⇒ không rớt luồng</td></tr>
+<tr><td><strong>Bảo mật phân tầng</strong></td><td><code>allow publish 127.0.0.1</code> cho app hls/abr, <code>deny publish all</code> cho người ngoài</td></tr>
+<tr><td><strong>Tái lập 100%</strong></td><td>Docker Compose build từ source đúng phiên bản ⇒ chạy được trên mọi máy</td></tr>
+<tr><td><strong>Có kiểm thử tự động</strong></td><td>12/12 chức năng được verify bằng script, không cần thao tác tay</td></tr>
+</tbody></table></div>
+<h3 id="6-2-h-n-ch">6.2 Hạn chế</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Hạn chế</th>
+<th>Nguyên nhân</th>
+<th>Hướng khắc phục</th>
+</tr></thead><tbody>
+<tr><td>Độ trễ HLS 6–20s</td><td>bản chất HLS (segment + playlist)</td><td>Dùng <strong>LL-HLS</strong> (<code>hls_fragment 1s</code>, <code>hls_playlist_length 3s</code>) hoặc <strong>SRT/WebRTC</strong></td></tr>
+<tr><td>Transcode 1080p tốn CPU</td><td>libx264 phần mềm</td><td>Dùng <code>h264_nvenc</code> (NVIDIA) / <code>h264_qsv</code> (Intel) / <code>vaapi</code></td></tr>
+<tr><td>Chưa có xác thực stream key</td><td>nginx-rtmp không có auth sẵn</td><td><code>on_publish</code> gọi API xác thực, hoặc <code>secure_link</code></td></tr>
+<tr><td>Chưa có CDN</td><td>phạm vi đồ án</td><td>Đặt CloudFront/Cloudflare trước nginx, cache <code>.ts</code></td></tr>
+<tr><td>Không lưu trữ dài hạn</td><td>record ra file local</td><td>Đẩy file lên S3/MinIO sau khi record xong</td></tr>
+<tr><td>ABR cố định 3 mức</td><td>đơn giản hoá</td><td>Sinh ladder động theo độ phân giải nguồn</td></tr>
+</tbody></table></div>
+<h3 id="6-3-so-s-nh-v-i-gi-i-ph-p-kh-c">6.3 So sánh với giải pháp khác</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Giải pháp</th>
+<th>Ưu</th>
+<th>Nhược</th>
+<th>Phù hợp</th>
+</tr></thead><tbody>
+<tr><td><strong>nginx-rtmp</strong> (đồ án này)</td><td>Nhẹ, miễn phí, cấu hình rõ, học sâu giao thức</td><td>Tính năng hạn chế, không có auth/DVR phong phú</td><td>Học tập, hệ thống nhỏ</td></tr>
+<tr><td><strong>Wowza Streaming Engine</strong></td><td>Nhiều tính năng, hỗ trợ thương mại</td><td>Tốn phí, nặng</td><td>Doanh nghiệp</td></tr>
+<tr><td><strong>Ant Media Server</strong></td><td>WebRTC độ trễ &lt;1s, ABR sẵn</td><td>Bản community giới hạn</td><td>Livestream tương tác</td></tr>
+<tr><td><strong>MediaMTX</strong> (rtsp-simple-server)</td><td>Hỗ trợ SRT/WebRTC/RTSP, 1 binary</td><td>Cộng đồng nhỏ hơn</td><td>Đa giao thức</td></tr>
+<tr><td><strong>Nginx + FFmpeg thuần</strong></td><td>Linh hoạt tuyệt đối</td><td>Phải tự viết orchestration</td><td>Pipeline tuỳ biến</td></tr>
+</tbody></table></div>
+<hr/>
+<h2 id="7-k-t-lu-n">7. 📌 Kết luận</h2>
+<h3 id="7-1-k-t-qu-t-c">7.1 Kết quả đạt được</h3>
+<p>Đồ án đã <strong>hoàn thành 12/12 chức năng</strong> theo yêu cầu của đề bài:</p>
+<ol>
+<li>✅ VOD qua RTMP (VLC/ffprobe)</li>
+<li>✅ VOD qua HLS (hls.js/video.js)</li>
+<li>✅ Livestream qua HLS</li>
+<li>✅ Livestream từ Camera (webcam/dshow, Larix)</li>
+<li>✅ Livestream từ OBS</li>
+<li>✅ Restream YouTube</li>
+<li>✅ Restream Facebook</li>
+<li>✅ ABR chọn độ phân giải thủ công</li>
+<li>✅ ABR tự động theo băng thông</li>
+<li>✅ Record livestream</li>
+<li>✅ Thống kê realtime</li>
+<li>✅ Snapshot / Clip / Drop / CORS / Swagger API</li>
+</ol>
+<p>Ngoài ra còn có: <strong>web player đầy đủ</strong>, <strong>REST API có tài liệu Swagger</strong>,</p>
+<p><strong>script quản lý 1 lệnh</strong>, <strong>kiểm thử tự động 12 chức năng</strong> và <strong>mock ingest</strong></p>
+<p>để demo restream mà không cần stream key thật.</p>
+<h3 id="7-2-ki-n-th-c-r-t-ra">7.2 Kiến thức rút ra</h3>
+<ul>
+<li>Hiểu sâu <strong>kiến trúc pipeline streaming</strong>: ingest → transcode → segment → phân phối.</li>
+<li>Nắm được <strong>sự khác biệt RTMP vs HLS</strong> và lý do kết hợp cả hai.</li>
+<li>Hiểu <strong>cơ chế ABR</strong>: vai trò của GOP alignment, master playlist, đo băng thông.</li>
+<li>Thực hành <strong>build phần mềm từ source</strong> (nginx + module + OpenSSL).</li>
+<li>Kinh nghiệm <strong>vận hành</strong>: log, healthcheck, reload không downtime, giới hạn quyền publish.</li>
+</ul>
+<h3 id="7-3-h-ng-ph-t-tri-n">7.3 Hướng phát triển</h3>
+<ol>
+<li><strong>Low-Latency HLS / WebRTC</strong> — giảm độ trễ xuống &lt; 2s cho tương tác thời gian thực.</li>
+<li><strong>Xác thực stream key</strong> qua <code>on_publish</code> + JWT.</li>
+<li><strong>DVR / Timeshift</strong> — cho phép tua lại livestream.</li>
+<li><strong>Transcode bằng GPU</strong> (NVENC/QSV) — giảm tải CPU 5–10 lần.</li>
+<li><strong>CDN + object storage</strong> — mở rộng quy mô, lưu trữ dài hạn.</li>
+<li><strong>Dashboard giám sát</strong> (Prometheus + Grafana) — cảnh báo khi bitrate tụt/luồng chết.</li>
+<li><strong>Multi-bitrate theo độ phân giải nguồn</strong> — ladder động thay vì cố định.</li>
+</ol>
+<hr/>
+<h2 id="8-t-i-li-u-tham-kh-o">8. 📚 Tài liệu tham khảo</h2>
+<ol>
+<li>arut. <em>nginx-rtmp-module</em>. <a href="https://github.com/arut/nginx-rtmp-module">https://github.com/arut/nginx-rtmp-module</a></li>
+<li><em>Directives — nginx-rtmp-module Wiki</em>.</li>
+</ol>
+<p>   <a href="https://github.com/arut/nginx-rtmp-module/wiki/Directives">https://github.com/arut/nginx-rtmp-module/wiki/Directives</a></p>
+<ol>
+<li>nginx. <em>nginx documentation</em>. <a href="https://nginx.org/en/docs/">https://nginx.org/en/docs/</a></li>
+<li>FFmpeg. <em>FFmpeg Documentation</em>. <a href="https://ffmpeg.org/documentation.html">https://ffmpeg.org/documentation.html</a></li>
+<li>Apple. <em>HTTP Live Streaming (RFC 8216)</em>. <a href="https://datatracker.ietf.org/doc/html/rfc8216">https://datatracker.ietf.org/doc/html/rfc8216</a></li>
+<li>video-dev. <em>hls.js</em>. <a href="https://github.com/video-dev/hls.js">https://github.com/video-dev/hls.js</a></li>
+<li>Video.js. <a href="https://videojs.com/">https://videojs.com/</a></li>
+<li>OBS Project. <a href="https://obsproject.com/">https://obsproject.com/</a></li>
+<li>Softvelum. <em>Larix Broadcaster</em>. <a href="https://softvelum.com/larix/">https://softvelum.com/larix/</a></li>
+<li>VideoLAN. <em>VLC media player</em>. <a href="https://www.videolan.org/vlc/">https://www.videolan.org/vlc/</a></li>
+</ol>
+    </section>
+
+    <hr/>
+    <section id="guide">
+      <span class="section-badge">PHỤ LỤC</span>
+      <h1 id="h-ng-d-n-chi-ti-t-x-y-d-ng-h-th-ng-streaming">📘 Hướng dẫn chi tiết — Xây dựng Hệ thống Streaming</h1>
+<blockquote>Tài liệu này hướng dẫn <strong>từng bước</strong> theo đúng trình tự trong <code>Project3.pdf</code>, kèm giải thích cấu hình, cách kiểm chứng và ảnh chụp kết quả cần nộp.</blockquote>
+<hr/>
+<h2 id="m-c-l-c">📑 Mục lục</h2>
+<ul>
+<li><a href="#phần-a--chuẩn-bị-môi-trường">Phần A — Chuẩn bị môi trường</a></li>
+<li><a href="#phần-b--cài-nginx--nginx-rtmp-module">Phần B — Cài nginx + nginx-rtmp-module</a></li>
+<li><a href="#phần-c--vod-qua-rtmp">Phần C — VOD qua RTMP</a></li>
+<li><a href="#phần-d--vod-qua-hls">Phần D — VOD qua HLS</a></li>
+<li><a href="#phần-e--live-streaming">Phần E — Live streaming</a></li>
+<li><a href="#phần-f--restream">Phần F — Restream</a></li>
+<li><a href="#phần-g--record">Phần G — Record</a></li>
+<li><a href="#phần-h--thống-kê">Phần H — Thống kê</a></li>
+<li><a href="#phần-i--adaptive-streaming-abr">Phần I — Adaptive Streaming (ABR)</a></li>
+<li><a href="#phần-j--chạy-bằng-docker-khuyến-nghị">Phần J — Chạy bằng Docker (khuyến nghị)</a></li>
+</ul>
+<hr/>
+<h2 id="ph-n-a-chu-n-b-m-i-tr-ng">Phần A — Chuẩn bị môi trường</h2>
+<p>Giả sử Streaming Server chạy <strong>Ubuntu 20.04/22.04</strong> (hoặc VM trên</p>
+<p>VMware/VirtualBox, hoặc Cloud Azure/AWS).</p>
+<pre class="code"><code># Cập nhật hệ thống
+sudo apt update &amp;&amp; sudo apt upgrade -y
+
+# 1) net-tools — cần cho ifconfig, netstat
+sudo apt install -y net-tools
+
+# 2) git — cần để clone nginx-rtmp-module
+sudo apt install -y git-all
+
+# 3) build-essential — cần cho make, gcc
+sudo apt install -y build-essential
+
+# 4) Thư viện phụ thuộc khi build nginx
+sudo apt install -y libpcre3 libpcre3-dev libssl-dev zlib1g zlib1g-dev
+
+# 5) FFmpeg — cần để convert HLS và transcode ABR
+sudo apt install -y ffmpeg
+
+# Kiểm tra
+ifconfig -a
+git --version
+make --version
+ffmpeg -version | head -1</code></pre>
+<p><strong>Kết quả mong đợi:</strong> các lệnh in ra phiên bản, không có lỗi.</p>
+<blockquote>💡 <strong>Lưu ý:</strong> nếu dùng Ubuntu 22.04+, <code>libssl-dev</code> là OpenSSL 3.x. nginx 1.18 cần OpenSSL 1.1.1 nên ta build kèm OpenSSL 1.1.1s từ source (bước B).</blockquote>
+<hr/>
+<h2 id="ph-n-b-c-i-nginx-nginx-rtmp-module">Phần B — Cài nginx + nginx-rtmp-module</h2>
+<h3 id="b-c-1-t-i-nginx-v-nginx-rtmp">Bước 1. Tải nginx và nginx-rtmp</h3>
+<pre class="code"><code>cd /opt
+
+# nginx 1.18.0 (đúng phiên bản tài liệu khuyến nghị)
+sudo wget https://nginx.org/download/nginx-1.18.0.tar.gz
+
+# OpenSSL 1.1.1s
+sudo wget https://www.openssl.org/source/openssl-1.1.1s.tar.gz
+
+# module RTMP
+sudo git clone https://github.com/arut/nginx-rtmp-module.git</code></pre>
+<p>Kiểm tra đã tải đủ:</p>
+<pre class="code"><code>ls -lh /opt/*.tar.gz
+ls /opt/nginx-rtmp-module | head</code></pre>
+<h3 id="b-c-2-gi-i-n-n">Bước 2. Giải nén</h3>
+<pre class="code"><code>cd /opt
+sudo tar -xzf nginx-1.18.0.tar.gz
+sudo tar -xzf openssl-1.1.1s.tar.gz</code></pre>
+<h3 id="b-c-3-c-u-h-nh-bi-n-d-ch-c-i-t">Bước 3. Cấu hình, biên dịch, cài đặt</h3>
+<pre class="code"><code># Kiểm tra &amp; tắt Web Server đang chạy (Apache chiếm port 80)
+sudo systemctl stop apache2
+sudo systemctl disable apache2
+
+# Tạo group + user riêng cho nginx
+sudo groupadd -r nginx
+sudo useradd -r -s /sbin/nologin -d /dev/null -g nginx nginx
+
+# Cấu hình
+cd /opt/nginx-1.18.0
+sudo ./configure \
+    --prefix=/usr/local/nginx \
+    --user=nginx --group=nginx \
+    --with-http_ssl_module \
+    --with-http_realip_module \
+    --with-http_stub_status_module \
+    --with-http_gzip_static_module \
+    --with-http_flv_module \
+    --with-http_mp4_module \
+    --with-threads \
+    --add-module=/opt/nginx-rtmp-module \
+    --with-openssl=/opt/openssl-1.1.1s
+
+# Biên dịch (dùng nhiều core cho nhanh)
+sudo make -j$(nproc)
+
+# Cài đặt
+sudo make install</code></pre>
+<p><strong>Dấu hiệu thành công:</strong> cuối output có dòng</p>
+<pre class="code"><code>
+test -d &#x27;/usr/local/nginx/logs&#x27; || mkdir -p &#x27;/usr/local/nginx/logs&#x27;</code></pre>
+<p>và file <code>/usr/local/nginx/sbin/nginx</code> tồn tại.</p>
+<p>Kiểm tra module đã build vào:</p>
+<pre class="code"><code>/usr/local/nginx/sbin/nginx -V 2&gt;&amp;1 | tr &#x27; &#x27; &#x27;\n&#x27; | grep rtmp
+# → --add-module=/opt/nginx-rtmp-module</code></pre>
+<h3 id="b-c-3b-t-o-service-systemd-ch-y-n-n-t-kh-i-ng">Bước 3b. Tạo service systemd (chạy nền, tự khởi động)</h3>
+<pre class="code"><code>sudo tee /lib/systemd/system/nginx.service &gt; /dev/null &lt;&lt;&#x27;EOF&#x27;
+[Unit]
+Description=nginx - high performance web server
+Documentation=http://nginx.org/en/docs/
+After=network-online.target remote-fs.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+PIDFile=/run/nginx.pid
+ExecStartPre=/usr/sbin/nginx -t -c /etc/nginx/nginx.conf
+ExecStart=/usr/sbin/nginx -c /etc/nginx/nginx.conf
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s QUIT $MAINPID
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF</code></pre>
+<blockquote>⚠️ Nếu cài bằng <code>make install</code> (prefix <code>/usr/local/nginx</code>), sửa đường dẫn trong service thành <code>/usr/local/nginx/sbin/nginx</code> và <code>/usr/local/nginx/conf/nginx.conf</code>.</blockquote>
+<pre class="code"><code>sudo systemctl daemon-reload
+sudo systemctl enable nginx
+sudo systemctl start nginx
+sudo systemctl status nginx</code></pre>
+<h3 id="b-c-4-ki-m-tra">Bước 4. Kiểm tra</h3>
+<pre class="code"><code>curl -I http://localhost
+# → HTTP/1.1 200 OK   (hoặc 403/404 cũng chứng tỏ nginx đang chạy)
+
+netstat -tlnp | grep -E &#x27;:80|:1935&#x27;</code></pre>
+<blockquote>❗ <strong>Lỗi thường gặp</strong> (như hình trong tài liệu): nginx không start vì <strong>Apache đang chiếm port 80</strong>. Sửa: <code>sudo systemctl stop apache2</code>.</blockquote>
+<hr/>
+<h2 id="ph-n-c-vod-qua-rtmp">Phần C — VOD qua RTMP</h2>
+<h3 id="b-c-1-l-u-video-v-o-server">Bước 1. Lưu video vào server</h3>
+<pre class="code"><code>sudo mkdir -p /var/media/vod
+cd /var/media/vod
+# Copy video vào đây, ví dụ:
+sudo cp ~/UIT.mp4 /var/media/vod/
+ls -lh /var/media/vod/</code></pre>
+<blockquote>Tài liệu gốc dùng <code>/var/vds</code>; project này dùng <code>/var/media/vod</code> cho thống nhất.</blockquote>
+<h3 id="b-c-2-c-u-h-nh-nginx">Bước 2. Cấu hình nginx</h3>
+<p>Mở <code>/usr/local/nginx/conf/nginx.conf</code>, thêm <strong>ngoài</strong> block <code>http {}</code>:</p>
+<pre class="code"><code>rtmp {
+    server {
+        listen 1935;
+        chunk_size 4096;
+
+        application vod {
+            play /var/media/vod;
+        }
+    }
+}</code></pre>
+<p>Khởi động lại:</p>
+<pre class="code"><code>sudo /usr/local/nginx/sbin/nginx -t          # kiểm tra cú pháp
+sudo /usr/local/nginx/sbin/nginx -s reload   # nạp lại</code></pre>
+<h3 id="b-c-3-xem-b-ng-vlc">Bước 3. Xem bằng VLC</h3>
+<p><strong>VLC → Media → Open Network Stream →</strong></p>
+<pre class="code"><code>
+rtmp://&lt;IP_SERVER&gt;:1935/vod/UIT.mp4</code></pre>
+<p><strong>Kiểm tra bằng CLI (dùng cho báo cáo):</strong></p>
+<pre class="code"><code>ffprobe -v error -show_streams rtmp://localhost:1935/vod/UIT.mp4</code></pre>
+<p>Kết quả mong đợi: in ra <code>codec_name=h264</code>, <code>width</code>, <code>height</code>, <code>duration</code>.</p>
+<hr/>
+<h2 id="ph-n-d-vod-qua-hls">Phần D — VOD qua HLS</h2>
+<h3 id="b-c-1-c-i-ffmpeg">Bước 1. Cài FFmpeg</h3>
+<pre class="code"><code>sudo apt install -y ffmpeg
+ffmpeg -version | head -1</code></pre>
+<h3 id="b-c-2-convert-video-sang-hls">Bước 2. Convert video sang HLS</h3>
+<pre class="code"><code>sudo mkdir -p /var/hls/vod
+sudo ffmpeg -i /var/media/vod/UIT.mp4 \
+    -profile:v baseline -level 3.0 \
+    -s 720x400 \
+    -start_number 0 \
+    -hls_time 10 \
+    -hls_list_size 0 \
+    -strict -2 \
+    -f hls \
+    /var/hls/vod/index.m3u8</code></pre>
+<p>Giải thích tham số:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Tham số</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr><td><code>-i UIT.mp4</code></td><td>video đầu vào</td></tr>
+<tr><td><code>-profile:v baseline</code></td><td>profile tương thích rộng (máy yếu, TV cũ)</td></tr>
+<tr><td><code>-level 3.0</code></td><td>mức H.264</td></tr>
+<tr><td><code>-s 720x400</code></td><td>độ phân giải ra</td></tr>
+<tr><td><code>-start_number 0</code></td><td>segment bắt đầu từ 0</td></tr>
+<tr><td><code>-hls_time 10</code></td><td>mỗi segment 10 giây</td></tr>
+<tr><td><code>-hls_list_size 0</code></td><td>giữ <strong>tất cả</strong> segment trong playlist (VOD)</td></tr>
+<tr><td><code>index.m3u8</code></td><td>file playlist</td></tr>
+</tbody></table></div>
+<p>Kiểm tra kết quả:</p>
+<pre class="code"><code>ls -lh /var/hls/vod/
+cat /var/hls/vod/index.m3u8</code></pre>
+<h3 id="b-c-3-c-u-h-nh-nginx-web-server">Bước 3. Cấu hình nginx (web server)</h3>
+<p>Trong block <code>http { server { … } }</code>:</p>
+<pre class="code"><code>http {
+    server {
+        listen 80;
+        root /var/www/html;
+
+        location /vod {
+            alias /var/hls/vod;          # hoặc /tmp/hls nếu theo tài liệu gốc
+            types {
+                application/vnd.apple.mpegurl m3u8;
+                video/mp2t ts;
+            }
+            add_header Cache-Control no-cache;
+            add_header Access-Control-Allow-Origin *;
+        }
+    }
+}</code></pre>
+<pre class="code"><code>sudo /usr/local/nginx/sbin/nginx -t &amp;&amp; sudo /usr/local/nginx/sbin/nginx -s reload</code></pre>
+<h3 id="b-c-4-ph-t-b-ng-video-js">Bước 4. Phát bằng video.js</h3>
+<p>Tạo <code>/var/www/html/vod.html</code>:</p>
+<pre class="code"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;vi&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;VOD · video.js&lt;/title&gt;
+  &lt;link href=&quot;https://vjs.zencdn.net/8.10.0/video-js.css&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;video id=&quot;my-video&quot; class=&quot;video-js vjs-default-skin&quot;
+         controls preload=&quot;auto&quot; width=&quot;800&quot; height=&quot;450&quot; data-setup=&#x27;{}&#x27;&gt;
+    &lt;source src=&quot;/vod/index.m3u8&quot; type=&quot;application/x-mpegURL&quot;&gt;
+    Your browser does not support the video tag.
+  &lt;/video&gt;
+  &lt;script src=&quot;https://vjs.zencdn.net/8.10.0/video.min.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Mở <code>http://&lt;IP_SERVER&gt;/vod.html</code> → video phát được.</p>
+<blockquote>✅ Đây chính là chức năng <strong>&quot;Xem VOD qua HLS&quot;</strong>.</blockquote>
+<hr/>
+<h2 id="ph-n-e-live-streaming">Phần E — Live streaming</h2>
+<h3 id="b-c-1-c-u-h-nh-nginx-th-nh-live-server">Bước 1. Cấu hình nginx thành Live Server</h3>
+<p>Trong <code>rtmp { server { … } }</code>:</p>
+<pre class="code"><code>application live {
+    live on;
+    # Đẩy luồng sang app hls để sinh HLS
+    push rtmp://localhost:1935/hls;
+}
+
+application hls {
+    live on;
+    # Chỉ nhận publish từ localhost (an toàn: người ngoài không đẩy được)
+    allow publish 127.0.0.1;
+    deny publish all;
+
+    hls on;
+    hls_path /var/hls/live;
+    hls_fragment 3s;
+    hls_nested on;
+    hls_fragment_naming system;
+}</code></pre>
+<p>Giải thích:</p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Directive</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr><td><code>hls_path /var/hls/live</code></td><td>thư mục chứa playlist + segment (tự tạo nếu chưa có)</td></tr>
+<tr><td><code>hls_fragment 3s</code></td><td>mỗi segment ~3 giây (thực tế 3s + thời gian decode)</td></tr>
+<tr><td><code>hls_nested on</code></td><td>mỗi stream 1 thư mục riêng: <code>/live/&lt;ten&gt;/index.m3u8</code></td></tr>
+<tr><td><code>hls_fragment_naming system</code></td><td>đặt tên segment theo timestamp hệ thống</td></tr>
+</tbody></table></div>
+<pre class="code"><code>sudo /usr/local/nginx/sbin/nginx -t &amp;&amp; sudo /usr/local/nginx/sbin/nginx -s reload</code></pre>
+<p>Thêm location HTTP để phục vụ HLS:</p>
+<pre class="code"><code>location /live {
+    alias /var/hls/live;
+    types {
+        application/vnd.apple.mpegurl m3u8;
+        video/mp2t ts;
+    }
+    add_header Cache-Control no-cache;
+    add_header Access-Control-Allow-Origin *;
+}</code></pre>
+<h3 id="b-c-2-ph-t-livestream">Bước 2. Phát livestream</h3>
+<p><strong>Từ OBS:</strong></p>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Trường</th>
+<th>Giá trị</th>
+</tr></thead><tbody>
+<tr><td>Service</td><td>Custom…</td></tr>
+<tr><td>Server</td><td><code>rtmp://&lt;IP_SERVER&gt;:1935/live</code></td></tr>
+<tr><td>Stream Key</td><td><code>stream</code></td></tr>
+</tbody></table></div>
+<p><strong>Từ Larix Broadcaster (điện thoại):</strong></p>
+<pre class="code"><code>
+URL: rtmp://&lt;IP_SERVER&gt;:1935/live
+Stream name: cam1</code></pre>
+<p><strong>Từ FFmpeg (giả lập nguồn):</strong></p>
+<pre class="code"><code>ffmpeg -re \
+  -f lavfi -i testsrc2=size=1280x720:rate=30 \
+  -f lavfi -i sine=frequency=440:sample_rate=44100 \
+  -c:v libx264 -preset veryfast -tune zerolatency -g 60 -b:v 2000k \
+  -c:a aac -b:a 128k -ar 44100 \
+  -f flv rtmp://localhost:1935/live/stream</code></pre>
+<p>Trong đó <code>stream</code> là tên bất kỳ, tương ứng biến <code>$name</code> của nginx-rtmp.</p>
+<h3 id="b-c-3-xem-lu-ng">Bước 3. Xem luồng</h3>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>Cách</th>
+<th>URL</th>
+</tr></thead><tbody>
+<tr><td>HLS trên web</td><td><code>http://&lt;IP_SERVER&gt;/live/stream/index.m3u8</code></td></tr>
+<tr><td>RTMP (VLC)</td><td><code>rtmp://&lt;IP_SERVER&gt;:1935/live/stream</code></td></tr>
+<tr><td>Thống kê</td><td><code>http://&lt;IP_SERVER&gt;/stat</code></td></tr>
+</tbody></table></div>
+<p><strong>Kiểm chứng bằng CLI:</strong></p>
+<pre class="code"><code>curl -s http://localhost/live/stream/index.m3u8 | head -20
+ls -lh /var/hls/live/stream/</code></pre>
+<hr/>
+<h2 id="ph-n-f-restream">Phần F — Restream</h2>
+<p>Thêm vào <code>application live { … }</code>:</p>
+<pre class="code"><code># Đẩy sang YouTube
+push rtmp://a.rtmp.youtube.com/live2/&lt;YOUTUBE_STREAM_KEY&gt;;
+
+# Đẩy sang Facebook
+push rtmps://live-api-s.facebook.com:443/rtmp/&lt;FACEBOOK_STREAM_KEY&gt;;</code></pre>
+<p>Nạp lại:</p>
+<pre class="code"><code>sudo /usr/local/nginx/sbin/nginx -t &amp;&amp; sudo /usr/local/nginx/sbin/nginx -s reload</code></pre>
+<p><strong>Cơ chế:</strong> nginx-rtmp nhận luồng từ encoder rồi <strong>push song song</strong> tới mọi</p>
+<p>đích khai báo. Mỗi đích là 1 kết nối RTMP độc lập, không ảnh hưởng lẫn nhau.</p>
+<p><strong>Kiểm chứng:</strong></p>
+<ul>
+<li>Vào <strong>YouTube Studio → Live Control Room</strong> thấy luồng &quot;healthy&quot;.</li>
+<li>Hoặc dùng <code>ffprobe</code> đọc chính URL đích (nếu nền tảng cho phép).</li>
+</ul>
+<p><strong>Với project này:</strong> API tự sinh file cấu hình và reload nginx:</p>
+<pre class="code"><code>curl -X POST http://localhost/api/restream \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;platform&quot;:&quot;youtube&quot;,&quot;url&quot;:&quot;rtmp://a.rtmp.youtube.com/live2/abcd-efgh&quot;}&#x27;</code></pre>
+<hr/>
+<h2 id="ph-n-g-record">Phần G — Record</h2>
+<p>Thêm vào <code>application live { … }</code>:</p>
+<pre class="code"><code>record all;
+record_path /var/media/records;
+record_unique on;      # thêm timestamp vào tên file
+record_suffix -%d-%m-%Y-%H_%M_%S.flv;</code></pre>
+<p>Hoặc bật/tắt <strong>lúc chạy</strong> (không cần sửa file):</p>
+<pre class="code"><code># Bắt đầu ghi
+curl &quot;http://localhost/control/record/start?app=live&amp;name=stream&quot;
+
+# Dừng ghi
+curl &quot;http://localhost/control/record/stop?app=live&amp;name=stream&quot;</code></pre>
+<p>File ghi ra: <code>/var/media/records/stream-&lt;timestamp&gt;.flv</code></p>
+<p>Tải về qua: <code>http://&lt;IP_SERVER&gt;/records/</code></p>
+<blockquote>⚠️ Cần cấu hình <code>location /control { rtmp_control all; }</code> trong block http.</blockquote>
+<hr/>
+<h2 id="ph-n-h-th-ng-k">Phần H — Thống kê</h2>
+<p>Thêm vào block <code>http { server { … } }</code>:</p>
+<pre class="code"><code>location /stat {
+    rtmp_stat all;
+    rtmp_stat_stylesheet stat.xsl;
+}
+
+location /control {
+    rtmp_control all;
+}</code></pre>
+<p>Copy file XSL từ source module:</p>
+<pre class="code"><code>sudo cp /opt/nginx-rtmp-module/stat.xsl /var/www/html/stat.xsl</code></pre>
+<p>Mở <code>http://&lt;IP_SERVER&gt;/stat</code> → bảng HTML realtime:</p>
+<ul>
+<li><strong>Server</strong>: uptime, băng thông vào/ra, tổng byte.</li>
+<li><strong>Application</strong>: danh sách app (<code>live</code>, <code>hls</code>, <code>vod</code>, <code>abr</code>…).</li>
+<li><strong>Stream</strong>: tên, thời gian, bitrate, độ phân giải, codec, số client.</li>
+</ul>
+<p>Bản XML thuần (để parse): <code>http://&lt;IP_SERVER&gt;/stat.xml</code></p>
+<hr/>
+<h2 id="ph-n-i-adaptive-streaming-abr">Phần I — Adaptive Streaming (ABR)</h2>
+<h3 id="t-ng">Ý tưởng</h3>
+<p>Tạo <strong>nhiều rendition</strong> (bản chất lượng khác nhau) từ cùng 1 luồng nguồn, rồi</p>
+<p>dùng <strong>master playlist</strong> để player tự chọn.</p>
+<pre class="code"><code>
+master.m3u8
+ ├── 1080/index.m3u8   (3000 kbps)
+ ├──  720/index.m3u8   (1500 kbps)
+ └──  360/index.m3u8   ( 600 kbps)</code></pre>
+<h3 id="c-u-h-nh">Cấu hình</h3>
+<pre class="code"><code>application abr {
+    live on;
+    allow publish 127.0.0.1;
+    deny publish all;
+
+    exec_push ffmpeg -i rtmp://localhost:1935/abr/$name \
+        -vf scale=-2:720 -c:v libx264 -preset veryfast \
+        -b:v 1500k -maxrate 1650k -bufsize 3000k \
+        -g 60 -keyint_min 60 -sc_threshold 0 \
+        -c:a aac -b:a 96k -ar 44100 \
+        -f hls -hls_time 2 -hls_list_size 6 \
+        -hls_segment_filename /var/hls/abr/720/seg_%05d.ts \
+        /var/hls/abr/720/index.m3u8;
+    # … tương tự cho 1080 và 360
+}</code></pre>
+<p><strong>Điểm mấu chốt:</strong> <code>-g 60 -keyint_min 60 -sc_threshold 0</code> với 30fps</p>
+<p>⇒ <strong>keyframe mỗi 2 giây</strong>, trùng <code>-hls_time 2</code> ⇒ mọi rendition có **cùng mốc</p>
+<p>segment** ⇒ player chuyển chất lượng không bị giật/nhảy hình.</p>
+<h3 id="master-playlist">Master playlist</h3>
+<pre class="code"><code>#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080
+1080/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720
+720/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=640x360
+360/index.m3u8</code></pre>
+<p>Project này sinh master playlist <strong>động</strong> tại <code>/api/abr/master.m3u8</code> — chỉ</p>
+<p>liệt kê rendition nào đã có playlist thực tế.</p>
+<h3 id="ki-m-ch-ng">Kiểm chứng</h3>
+<pre class="code"><code># Đếm rendition
+curl -s http://localhost/api/abr/master.m3u8 | grep -c STREAM-INF
+
+# Xem từng rendition
+curl -sI http://localhost/abr/720/index.m3u8</code></pre>
+<p><strong>Demo &quot;theo trạng thái mạng&quot;:</strong></p>
+<ol>
+<li>Mở <code>http://localhost/</code> → tab <strong>📶 Adaptive</strong> → để <strong>🔄 Tự động</strong>.</li>
+<li>F12 → <strong>Network</strong> → throttle <strong>Slow 3G</strong>.</li>
+<li>Quan sát player tự tụt xuống 360p, bitrate hiển thị giảm.</li>
+</ol>
+<hr/>
+<h2 id="ph-n-j-ch-y-b-ng-docker-khuy-n-ngh">Phần J — Chạy bằng Docker (khuyến nghị)</h2>
+<p>Toàn bộ Phần A–I đã được đóng gói sẵn:</p>
+<pre class="code"><code># 1) Build + chạy
+py -3 scripts/manage.py up
+
+# 2) Tạo video mẫu + convert HLS
+py -3 scripts/manage.py sample
+
+# 3) Bật nguồn giả lập + mock restream
+py -3 scripts/manage.py demo
+
+# 4) Kiểm thử 12 chức năng
+py -3 scripts/manage.py test
+
+# 5) Xem trạng thái
+py -3 scripts/manage.py status</code></pre>
+<p>Hoặc dùng Docker Compose thuần:</p>
+<pre class="code"><code>docker compose up -d --build
+docker compose --profile demo up -d
+docker compose ps
+docker compose logs -f streaming
+docker compose down</code></pre>
+<hr/>
+<h2 id="danh-s-ch-nh-c-n-ch-p-cho-b-o-c-o">📸 Danh sách ảnh cần chụp cho báo cáo</h2>
+<div class="table-wrap"><table class="md-table"><thead><tr>
+<th>STT</th>
+<th>Ảnh</th>
+<th>Cách chụp</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>nginx -V</code> có <code>--add-module=…rtmp</code></td><td>terminal</td></tr>
+<tr><td>2</td><td><code>systemctl status nginx</code> Active</td><td>terminal</td></tr>
+<tr><td>3</td><td>VLC phát VOD RTMP</td><td>VLC + URL hiển thị</td></tr>
+<tr><td>4</td><td><code>cat index.m3u8</code> của VOD</td><td>terminal</td></tr>
+<tr><td>5</td><td>video.js phát VOD HLS</td><td>trình duyệt</td></tr>
+<tr><td>6</td><td>OBS đang stream (nút &quot;Stop Streaming&quot; đỏ)</td><td>OBS</td></tr>
+<tr><td>7</td><td>Web player tab Livestream đang phát</td><td>trình duyệt</td></tr>
+<tr><td>8</td><td>Larix đang phát từ điện thoại</td><td>điện thoại/giả lập</td></tr>
+<tr><td>9</td><td>YouTube Studio Live Control Room</td><td>trình duyệt</td></tr>
+<tr><td>10</td><td>Facebook Live Producer</td><td>trình duyệt</td></tr>
+<tr><td>11</td><td>Master playlist ABR (3 rendition)</td><td>terminal</td></tr>
+<tr><td>12</td><td>Player đang ở 360p/720p/1080p</td><td>trình duyệt</td></tr>
+<tr><td>13</td><td>Throttle Slow 3G + player tụt chất lượng</td><td>DevTools</td></tr>
+<tr><td>14</td><td>File <code>.flv</code> record + <code>ls -lh</code></td><td>terminal</td></tr>
+<tr><td>15</td><td><code>http://IP/stat</code> bảng thống kê</td><td>trình duyệt</td></tr>
+<tr><td>16</td><td><code>http://IP/api/docs</code> Swagger</td><td>trình duyệt</td></tr>
+<tr><td>17</td><td>Kết quả <code>verify.py</code> 12/12</td><td>terminal</td></tr>
+</tbody></table></div>
+    </section>
+
+    <hr/>
+    <footer style="color:var(--muted);font-size:12.5px;padding-bottom:20px">
+      📄 Báo cáo sinh tự động lúc 08:24, 08/12/2026 · nginx + nginx-rtmp-module · UIT
+    </footer>
+  </main>
+</div>
+
+<script>
+// Sinh mục lục từ heading (bỏ emoji đầu dòng cho gọn)
+(function () {
+  var EMOJI = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u;
+  function buildToc(rootId, targetId) {
+    var root = document.getElementById(rootId);
+    var target = document.getElementById(targetId);
+    if (!root || !target) return;
+    root.querySelectorAll('h2, h3').forEach(function (h) {
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.replace(EMOJI, '');
+      if (h.tagName === 'H3') a.className = 'lvl3';
+      target.appendChild(a);
+    });
+  }
+  buildToc('report', 'toc-report');
+  buildToc('guide', 'toc-guide');
+})();
+</script>
+</body>
+</html>

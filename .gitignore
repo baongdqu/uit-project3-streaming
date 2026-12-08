@@ -1,0 +1,45 @@
+# =====================================================================
+#  .gitignore — Project 3 Hệ thống Streaming
+# =====================================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Dữ liệu media (dung lượng lớn, sinh ra khi chạy)
+media/
+reports/*.png
+reports/*.mp4
+*.flv
+*.ts
+!docker/nginx/html/**/*.ts
+
+# Docker
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Tạm
+*.tmp
+*.bak
+~$*
+
+# ---------------------------------------------------------------------
+#  KHÔNG đưa lên GitHub: tài liệu đánh giá server của người khác
+#  (chứa địa chỉ + tài khoản của bên thứ ba — không nên công khai)
+# ---------------------------------------------------------------------
+reports/AUDIT_henrydebserver.md
+reports/SO_SANH_HAI_DO_AN.md
+reports/AUDIT_VA_SO_SANH.pdf
+reports/audit-remote.json
+
+# Python/Node cache
+.pytest_cache/
+node_modules/

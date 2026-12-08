@@ -1,0 +1,132 @@
+# =====================================================================
+#  Hệ thống Streaming — Project 3 (UIT)
+#  docker compose up -d --build
+# =====================================================================
+name: streaming-project
+
+services:
+  # -------------------------------------------------------------------
+  #  Nginx + nginx-rtmp  (build từ source giống lab)
+  # -------------------------------------------------------------------
+  streaming:
+    build:
+      context: ./docker/nginx
+      dockerfile: Dockerfile
+    image: uit/streaming-nginx:1.0
+    container_name: streaming-server
+    restart: unless-stopped
+    ports:
+      - "80:80"        # HTTP  : web player, HLS, /stat, /control
+      - "1935:1935"    # RTMP  : VOD + Live ingest
+      - "9000:9000/udp"  # SRT  : gateway tuỳ chọn (scripts/srt_ingest.sh)
+    volumes:
+      - ./docker/nginx/html:/var/www/html:ro
+      - ./docker/nginx/nginx.conf:/usr/local/nginx/conf/nginx.conf:ro
+      - ./docker/nginx/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
+      - media:/var/media
+      - hls:/var/hls
+      - nginx-logs:/var/log/nginx
+      - restream:/etc/nginx/streaming
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [streaming-net]
+
+  # -------------------------------------------------------------------
+  #  Control API (FastAPI) — đọc /stat.xml, điều khiển record/restream
+  # -------------------------------------------------------------------
+  control-api:
+    build:
+      context: ./docker/control-api
+      dockerfile: Dockerfile
+    image: uit/streaming-control-api:1.0
+    container_name: streaming-control-api
+    restart: unless-stopped
+    environment:
+      - NGINX_STAT_URL=http://streaming/stat.xml
+      - NGINX_CONTROL_BASE=http://streaming/control
+      - VOD_DIR=/var/media/vod
+      - VOD_HLS_DIR=/var/hls/vod
+      - MEDIA_DIR=/var/media
+      - RECORDS_DIR=/var/media/records
+      - RESTREAM_CONF=/etc/nginx/streaming/restream_push.conf
+      - CLIPS_DIR=/var/media/clips
+      - SNAPSHOT_DIR=/var/media/snapshots
+      - RECORD_KEEP_FILES=20
+      - RECORD_MAX_TOTAL_MB=2048
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - media:/var/media
+      - hls:/var/hls
+      - restream:/etc/nginx/streaming
+    depends_on:
+      streaming:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [streaming-net]
+
+  # -------------------------------------------------------------------
+  #  Mock nền tảng ngoài (YouTube/Facebook) — nhận RTMP để chứng minh
+  #  chức năng restream khi KHÔNG có stream key thật.
+  #  Bật bằng profile: docker compose --profile demo up -d
+  # -------------------------------------------------------------------
+  mock-ingest:
+    build:
+      context: ./docker/mock-ingest
+      dockerfile: Dockerfile
+    image: uit/streaming-mock-ingest:1.0
+    container_name: mock-ingest
+    restart: unless-stopped
+    profiles: ["demo"]
+    ports:
+      - "1936:1935"
+      - "8081:8080"
+    volumes:
+      - nginx-logs:/var/log/nginx
+    networks: [streaming-net]
+
+  # -------------------------------------------------------------------
+  #  Nguồn giả lập (ffmpeg) — tự đẩy luồng vào /live/stream
+  #  Bật bằng profile: docker compose --profile demo up -d
+  # -------------------------------------------------------------------
+  test-source:
+    build:
+      context: ./docker/test-source
+      dockerfile: Dockerfile
+    image: uit/streaming-test-source:1.0
+    container_name: test-source
+    restart: unless-stopped
+    profiles: ["demo"]
+    environment:
+      - RTMP_URL=rtmp://streaming:1935/live/stream
+      - VIDEO_SIZE=1280x720
+      - FPS=30
+    depends_on:
+      streaming:
+        condition: service_healthy
+    networks: [streaming-net]
+
+volumes:
+  media:
+    name: streaming-media
+  hls:
+    name: streaming-hls
+  nginx-logs:
+    name: streaming-nginx-logs
+  restream:
+    name: streaming-restream
+
+networks:
+  streaming-net:
+    name: streaming-net
+    driver: bridge

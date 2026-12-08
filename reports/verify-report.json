@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-08T11:13:47",
+  "base": "http://localhost",
+  "passed": 13,
+  "total": 13,
+  "results": [
+    {
+      "no": 0,
+      "name": "Hạ tầng: nginx + API sống",
+      "ok": true,
+      "detail": "healthz=200, nginx=1.18.0",
+      "elapsed": 4.94,
+      "evidence": [
+        "GET /healthz → 200",
+        "GET /api/status → OK"
+      ]
+    },
+    {
+      "no": 1,
+      "name": "Xem VOD qua RTMP",
+      "ok": true,
+      "detail": "ffprobe đọc sample.mp4 qua RTMP: h264 1280x720",
+      "elapsed": 2.56,
+      "evidence": [
+        "ffprobe rtmp://localhost:1935/vod/<file>"
+      ]
+    },
+    {
+      "no": 2,
+      "name": "Xem VOD qua HLS",
+      "ok": true,
+      "detail": "3 segment(s), 185 bytes, segment đầu: 200 868372 bytes",
+      "elapsed": 3.28,
+      "evidence": [
+        "GET /vod/sample/index.m3u8"
+      ]
+    },
+    {
+      "no": 3,
+      "name": "Xem Livestream qua HLS",
+      "ok": true,
+      "detail": "10 segment(s), 396 bytes · 1280x720 H264 0kbps",
+      "elapsed": 2.26,
+      "evidence": [
+        "GET /live/stream/index.m3u8"
+      ]
+    },
+    {
+      "no": 4,
+      "name": "Phát Livestream từ Camera",
+      "ok": true,
+      "detail": "Camera thật 'Integrated Camera' → rtmp://.../live/cam1",
+      "elapsed": 55.35,
+      "evidence": [
+        "stream key: /live/cam1",
+        "ffmpeg dshow: video=<camera>"
+      ]
+    },
+    {
+      "no": 5,
+      "name": "Phát Livestream từ Software Encoder (OBS)",
+      "ok": true,
+      "detail": "2 luồng đang publish qua RTMP ingest (cam1, stream); OBS dùng cùng URL rtmp://…:1935/live/<stream_key>",
+      "elapsed": 2.99,
+      "evidence": [
+        "rtmp://<host>:1935/live/<stream_key>"
+      ]
+    },
+    {
+      "no": 6,
+      "name": "Phát lại lên YouTube Live",
+      "ok": true,
+      "detail": "✅ mock-ingest ĐANG NHẬN 'youtube-demo' (push thật) · target trong restream_push.conf",
+      "elapsed": 30.36,
+      "evidence": [
+        "push rtmp://mock-ingest:1935/live/youtube-demo"
+      ]
+    },
+    {
+      "no": 7,
+      "name": "Phát lại lên Facebook Live",
+      "ok": true,
+      "detail": "✅ mock-ingest ĐANG NHẬN 'facebook-demo' (push thật) · target trong restream_push.conf",
+      "elapsed": 11.94,
+      "evidence": [
+        "push rtmp://mock-ingest:1935/live/facebook-demo"
+      ]
+    },
+    {
+      "no": 8,
+      "name": "Adaptive streaming (tuỳ chọn độ phân giải)",
+      "ok": true,
+      "detail": "rendition có playlist: ['1080', '720', '360']",
+      "elapsed": 6.97,
+      "evidence": [
+        "/abr/360/index.m3u8",
+        "/abr/720/index.m3u8",
+        "/abr/1080/index.m3u8"
+      ]
+    },
+    {
+      "no": 9,
+      "name": "Adaptive streaming (theo trạng thái mạng)",
+      "ok": true,
+      "detail": "master.m3u8 có 3 rendition (ABR tự chuyển theo băng thông)",
+      "elapsed": 5.52,
+      "evidence": [
+        "GET /api/abr/master.m3u8"
+      ]
+    },
+    {
+      "no": 10,
+      "name": "Thu (ghi lại) livestream",
+      "ok": true,
+      "detail": "17 bản ghi (2 mới), lớn nhất 929166 KB",
+      "elapsed": 126.69,
+      "evidence": [
+        "record all (tự động)",
+        "POST /api/record/start"
+      ]
+    },
+    {
+      "no": 11,
+      "name": "Xem thông số, số liệu thống kê khi stream",
+      "ok": true,
+      "detail": "/stat.xml OK; 2 luồng, 1 đang publish; bw_in=3339392 bps, bw_out=3339448 bps; 1280x720 H264 30fps 1599kbps",
+      "elapsed": 48.06,
+      "evidence": [
+        "GET /stat.xml",
+        "GET /api/status"
+      ]
+    },
+    {
+      "no": 12,
+      "name": "Chức năng khác (snapshot / clip / CORS / stub_status)",
+      "ok": true,
+      "detail": "nginx stub_status, CORS preflight, cấu hình codec (libx264, 4 chuẩn)",
+      "elapsed": 97.89,
+      "evidence": [
+        "nginx stub_status",
+        "CORS preflight",
+        "cấu hình codec (libx264, 4 chuẩn)"
+      ]
+    }
+  ]
+}

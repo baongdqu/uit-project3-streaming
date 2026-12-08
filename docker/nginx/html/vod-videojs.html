@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🎞️ VOD · Video.js — Project 3</title>
+<link rel="stylesheet" href="/vendor/video-js.min.css" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+  .vjs-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 18px 60px; }
+  .video-js { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; }
+  .video-js .vjs-big-play-button { border-radius: 50%; }
+  .vjs-title { display:flex; align-items:center; justify-content:space-between; gap:12px;
+                flex-wrap:wrap; margin: 6px 0 14px; }
+  .vjs-title h1 { font-size: 19px; margin: 0; }
+  .vjs-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .vjs-bar label { font-size: 12.5px; color: var(--muted); display:flex; align-items:center; gap:7px; }
+  .vjs-note { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.7; }
+  .vjs-note code { font-size: 11.5px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎞️</span>
+    <div>
+      <h1>Video.js Player</h1>
+      <p>VOD qua HLS · đúng mục 4.2 Bước 4 của đề</p>
+    </div>
+  </div>
+  <div class="status-pills">
+    <a class="btn ghost" href="/">← Về trang chính</a>
+  </div>
+</header>
+
+<div class="vjs-wrap">
+  <div class="vjs-title">
+    <h1 id="v-title">Đang tải danh sách video…</h1>
+    <span class="badge" id="v-badge">—</span>
+  </div>
+
+  <!-- Đúng mẫu trong tài liệu: <video class="video-js vjs-default-skin" controls
+       preload="auto" data-setup='{}'> + <source type="application/x-mpegURL"> -->
+  <video id="my-video" class="video-js vjs-default-skin vjs-big-play-centered"
+         controls preload="auto" playsinline data-setup='{}'>
+    <p class="vjs-no-js">
+      Your browser does not support the video tag.
+    </p>
+  </video>
+
+  <div class="vjs-bar">
+    <label>📼 Chọn video
+      <select id="v-pick" class="select small"></select>
+    </label>
+    <label>📶 Chất lượng
+      <select id="v-quality" class="select small"><option value="-1">Tự động</option></select>
+    </label>
+    <a class="btn ghost" id="v-url" href="#" target="_blank">🔗 Playlist</a>
+  </div>
+
+  <div class="vjs-note">
+    <p>
+      Trang này dùng <b>Video.js 8</b> + <b>videojs-http-streaming</b> (VHS) — đúng
+      thư viện đề bài gợi ý
+      (<a href="https://videojs.com/" target="_blank">videojs.com</a>,
+      <a href="https://github.com/videojs/http-streaming" target="_blank">videojs/http-streaming</a>).
+    </p>
+    <p>
+      Nguồn phát: <code id="v-src">—</code><br />
+      Xem cùng video qua <b>RTMP</b> bằng VLC:
+      <code id="v-rtmp">rtmp://&lt;host&gt;:1935/vod/&lt;file&gt;.mp4</code>
+    </p>
+  </div>
+</div>
+
+<script src="/vendor/video.min.js"></script>
+<script>
+(function () {
+  var player = videojs('my-video', {
+    fluid: true,
+    playbackRates: [0.5, 1, 1.25, 1.5, 2],
+    controlBar: { pictureInPictureToggle: true }
+  });
+
+  var pick = document.getElementById('v-pick');
+  var qsel = document.getElementById('v-quality');
+  var title = document.getElementById('v-title');
+  var badge = document.getElementById('v-badge');
+  var srcEl = document.getElementById('v-src');
+  var rtmpEl = document.getElementById('v-rtmp');
+  var linkEl = document.getElementById('v-url');
+  var files = [];
+
+  function fmtSize(n) {
+    if (!n) return '0 B';
+    var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+  }
+
+  function play(file) {
+    if (!file || !file.hls) {
+      title.textContent = file ? file.name : 'Chưa có video';
+      badge.textContent = '⚠️ chưa convert HLS';
+      badge.className = 'badge warn';
+      return;
+    }
+    title.textContent = file.name;
+    badge.textContent = fmtSize(file.size_bytes);
+    badge.className = 'badge ok';
+    srcEl.textContent = file.hls;
+    rtmpEl.textContent = file.rtmp;
+    linkEl.href = file.hls;
+
+    // Video.js + VHS: HLS qua type 'application/x-mpegURL'
+    player.src({ src: file.hls, type: 'application/x-mpegURL' });
+    player.play().catch(function () { /* cần user gesture */ });
+    refreshQuality();
+  }
+
+  function refreshQuality() {
+    // VHS expose qualityLevels(); chờ manifest parse xong
+    setTimeout(function () {
+      var ql = player.qualityLevels ? player.qualityLevels() : null;
+      if (!ql || !ql.length) {
+        qsel.innerHTML = '<option value="-1">1 chất lượng</option>';
+        qsel.disabled = true;
+        return;
+      }
+      qsel.disabled = false;
+      var html = '<option value="-1">🔄 Tự động</option>';
+      for (var i = 0; i < ql.length; i++) {
+        var l = ql[i];
+        html += '<option value="' + i + '">' +
+          (l.height ? l.height + 'p' : 'level ' + i) +
+          (l.bitrate ? ' · ' + Math.round(l.bitrate / 1000) + ' kbps' : '') +
+          '</option>';
+      }
+      qsel.innerHTML = html;
+      qsel.onchange = function () {
+        var ql2 = player.qualityLevels();
+        var idx = Number(qsel.value);
+        for (var i = 0; i < ql2.length; i++) {
+          ql2[i].enabled = (idx === -1) ? true : (i === idx);
+        }
+      };
+    }, 1200);
+  }
+
+  fetch('/api/vod').then(function (r) { return r.json(); }).then(function (d) {
+    files = d.files || [];
+    if (!files.length) {
+      title.textContent = 'Chưa có video trong /var/media/vod';
+      return;
+    }
+    pick.innerHTML = files.map(function (f) {
+      return '<option value="' + f.name + '">' + f.name +
+        (f.hls ? '' : ' (chưa có HLS)') + '</option>';
+    }).join('');
+    pick.onchange = function () {
+      play(files.filter(function (f) { return f.name === pick.value; })[0]);
+    };
+    play(files[0]);
+  }).catch(function (e) {
+    title.textContent = 'Lỗi tải danh sách: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
